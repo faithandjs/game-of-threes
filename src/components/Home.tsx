@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import gsap from "gsap";
 import { animations } from "@/utils/animations";
 import { type PathKey, getPaths, paths } from "@/utils/paths";
-import { delay } from "@/utils";
+import { delay, ls } from "@/utils";
 import { getGameMessage } from "@/utils/messages";
-import { getUser } from "@/utils/supabase/actions";
+// import { getUser } from "@/utils/supabase/actions";
+import { userInfo } from "@/utils/supabase/actions";
 
 const Home = () => {
   const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
@@ -13,18 +14,6 @@ const Home = () => {
   const [pause, setPause] = useState(false);
   const [won, setWon] = useState(false);
   const [msg, setMsg] = useState<string>();
-
-  const ls = () => {
-    return {
-      get: (name: string) =>
-        localStorage.getItem(name)
-          ? JSON.parse(localStorage.getItem(name)!)
-          : 0,
-      set: (name: string, value: any) => {
-        localStorage.setItem(name, JSON.stringify(value));
-      },
-    };
-  };
 
   const refresh = useCallback(async () => {
     const loss = ls().get("loss-streak");
@@ -87,6 +76,7 @@ const Home = () => {
   }, [pause]); // Dependency array includes 'pause'
 
   useEffect(() => {
+    // userInfo();
     const { ci_tl } = animations();
     ci_tl.play();
     return () => {
@@ -134,7 +124,7 @@ const Home = () => {
           <div className="text-center">
             <button
               disabled={pause}
-              className="px-5 py-3  rounded-sm bg-orange-500 disabled:bg-gray-400"
+              className="px-5 py-3 rounded-sm bg-orange-500 disabled:bg-gray-400"
               onClick={refresh}
             >
               {!pause ? "Refresh" : "Reveal"}

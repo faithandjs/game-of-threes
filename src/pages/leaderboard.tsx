@@ -20,21 +20,23 @@ const Leaderboard = ({ data }: { data: Leaderboard[] }) => {
             <div>Name</div>
             <div>Wins</div>
           </div>
-          <div className="child:border-b">
-            {[...data, ...data, ...data, ...data].map(
-              ({ display_name, wins }, key) => {
-                return (
-                  <div
-                    key={key}
-                    className="grid grid-cols-2 gap-4 border-b-g2 p-4"
-                  >
-                    <div>{display_name}</div>
-                    <div>{wins}</div>
-                  </div>
-                );
-              }
-            )}
-          </div>
+          {data && (
+            <div className="child:border-b">
+              {[...data, ...data, ...data, ...data].map(
+                ({ display_name, wins }, key) => {
+                  return (
+                    <div
+                      key={key}
+                      className="grid grid-cols-2 gap-4 border-b-g2 p-4"
+                    >
+                      <div>{display_name}</div>
+                      <div>{wins}</div>
+                    </div>
+                  );
+                }
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Layout>

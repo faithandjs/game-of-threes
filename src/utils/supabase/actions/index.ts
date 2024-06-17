@@ -1,39 +1,6 @@
 import { createClient } from "@/utils/supabase/static-props";
-
+import { logIn, signOut, signUp, updateUser, userInfo } from "./auth";
 const supabase = createClient();
-
-export async function logIn(details: AuthDetails) {
-  const { error, data } = await supabase.auth.signInWithPassword(details);
-  if (error) {
-    const msg = error.message;
-    if (msg === "Email not confirmed") {
-      console.log(msg, "🤚🏾, check your mail for confirmation email");
-    }
-    if (msg === "Invalid login credentials") {
-      console.log(msg, "🤚🏾, confirm your credentials before re-attempt");
-    }
-    return false;
-  }
-
-  console.log(data.user, data.weakPassword, "success!");
-  return true;
-}
-
-export async function signUp(details: AuthDetails) {
-  const { error, data } = await supabase.auth.signUp(details);
-  if (error) {
-    const msg = error.message;
-    if (msg === "Email rate limit exceeded") {
-      console.log(msg, "😅, check your mail for confirmation email"); // confirm
-    }
-    // if (msg === "Invalid login credentials") {
-    //   console.log(msg, "🤚🏾, confirm your credentials before re-attempt");
-    // }
-    return;
-  }
-  console.log(data.user, "success! check email for verification");
-  return true;
-}
 
 export const populateUserInfoTable = async () => {};
 
@@ -43,3 +10,29 @@ export const getUser = async () => {
 
   console.log(data, error);
 };
+
+export const updateBoard = async () => {
+  const user_id = "your_user_id_here"; // Replace with your actual user_id
+  // supabase.auth.admin.getUserById();
+  // const { data, error } = await supabase
+  //   .from("leaderboard")
+  //   .update({ wins: supabase.sql("wins + 1") }) // Increment wins by 1
+  //   .eq("user_id", user_id) // Filter by your user_id
+  //   .single();
+};
+export const joinBoard = async () => {
+  const { data, error } = await supabase
+    .from("leaderboard")
+    .insert([{ some_column: "someValue", other_column: "otherValue" }])
+    .select();
+};
+
+export const searchTable = async (search: string) => {
+  let { data: leaderboard, error } = await supabase
+    .from("leaderboard")
+    .select("*")
+    // Filters
+    .ilike("display_name", search.trim());
+};
+
+export { logIn, signOut, signUp, updateUser, userInfo };

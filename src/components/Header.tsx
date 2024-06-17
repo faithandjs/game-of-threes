@@ -1,9 +1,6 @@
 import React from "react";
-import { useDisclosure } from "@mantine/hooks";
-import { Login } from "./";
 
 const Header = ({ title, sub }: HeaderTexts) => {
-  const [opened, { open, close }] = useDisclosure(false);
   return (
     <>
       <div className="text-center py-4">
@@ -12,8 +9,6 @@ const Header = ({ title, sub }: HeaderTexts) => {
         </h1>
         <div className="text-lg font-light">{sub ?? "a game of luck"}</div>
       </div>
-      <button onClick={open}>login</button>
-      <Login open={opened} close={close} />
     </>
   );
 };

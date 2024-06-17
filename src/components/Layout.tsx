@@ -1,5 +1,5 @@
 import React from "react";
-import { Footer, Header } from "./";
+import { Footer, Header, Menu } from "./";
 
 const Layout = ({
   children,
@@ -12,6 +12,7 @@ const Layout = ({
     <>
       <Header title={title} sub={sub} />
       {children}
+      <Menu />
       <Footer />
     </>
   );
