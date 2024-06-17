@@ -4,6 +4,8 @@ import { animations } from "@/utils/animations";
 import { type PathKey, getPaths, paths } from "@/utils/paths";
 import { delay } from "@/utils";
 import { getGameMessage } from "@/utils/messages";
+import { useDisclosure } from "@mantine/hooks";
+import Login from "@/components/login";
 
 const Home = () => {
   const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
@@ -12,6 +14,7 @@ const Home = () => {
   const [pause, setPause] = useState(false);
   const [won, setWon] = useState(false);
   const [msg, setMsg] = useState<string>();
+  const [opened, { open, close }] = useDisclosure(false);
 
   const refresh = useCallback(async () => {
     const loss = localStorage.getItem("loss-streak")
@@ -129,6 +132,7 @@ const Home = () => {
 
         {msg && <div>{msg} replay in 15secs </div>}
       </div>
+      <Login open={opened} close={close} />
     </div>
   );
 };
