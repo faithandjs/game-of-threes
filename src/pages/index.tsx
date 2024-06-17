@@ -14,6 +14,9 @@ const Home = () => {
   const [msg, setMsg] = useState<string>();
 
   const refresh = useCallback(async () => {
+    const loss = localStorage.getItem("loss-streak")
+      ? JSON.parse(localStorage.getItem("loss-streak")!)
+      : 0;
     const { conceal_cards, reveal_cards } = animations();
     conceal_cards().play();
     let intervalId: NodeJS.Timeout;
@@ -38,6 +41,7 @@ const Home = () => {
 
       await delay(1000);
       if (new Set(selected).size === 1) {
+        localStorage.setItem("loss-streak", JSON.stringify(0));
         setWon(true);
         await delay(2500);
         let remainingTime = 2;
@@ -52,6 +56,7 @@ const Home = () => {
           }
         }, 1000);
       } else {
+        localStorage.setItem("loss-streak", JSON.stringify(loss + 1));
         conceal_cards().kill();
         reveal_cards().kill();
         setPause(false);
