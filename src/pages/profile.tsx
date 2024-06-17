@@ -1,10 +1,11 @@
 import { Layout } from "@/components";
 import React from "react";
 
-export const profile = () => {
+const Profile = () => {
   return (
     <Layout sub="" title="profile">
       profile
     </Layout>
   );
 };
+export default Profile;

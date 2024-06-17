@@ -9,13 +9,7 @@ import { useRouter } from "next/router";
 import { createClient } from "@/utils/supabase/component";
 import { logIn, signUp } from "@/utils/supabase/actions";
 
-export default function Login({
-  open,
-  close,
-}: {
-  close: () => void;
-  open: boolean;
-}) {
+const Login = ({ open, close }: { close: () => void; open: boolean }) => {
   const router = useRouter();
   // const supabase = createClient();
 
@@ -96,4 +90,6 @@ export default function Login({
       </div>{" "}
     </Modal>
   );
-}
+};
+
+export default Login;
