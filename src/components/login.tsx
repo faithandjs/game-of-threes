@@ -1,16 +1,13 @@
 import Link from "next/link";
 import { Modal, Button } from "@mantine/core";
-// import { headers } from "next/headers";
-// import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-// import { useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { useState, type ComponentProps } from "react";
-// import { useRouter } from "next/router";
-// import { createClient } from "@/utils/supabase/component";
-
-type Props = ComponentProps<"button"> & {
-  pendingText?: string;
-};
+import { useRouter } from "next/router";
+import { createClient } from "@/utils/supabase/component";
+import { logIn, signUp } from "@/utils/supabase/actions";
 
 export default function Login({
   open,
@@ -19,30 +16,12 @@ export default function Login({
   close: () => void;
   open: boolean;
 }) {
-  // const router = useRouter();
+  const router = useRouter();
   // const supabase = createClient();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  async function logIn() {
-    // const { error } = await supabase.auth.signInWithPassword({
-    //   email,
-    //   password,
-    // });
-    // if (error) {
-    //   console.error(error);
-    // }
-    // router.push("/");
-  }
-
-  async function signUp() {
-    // const { error } = await supabase.auth.signUp({ email, password });
-    // if (error) {
-    //   console.error(error);
-    // }
-    // router.push("/");
-  }
   return (
     <Modal opened={open} onClose={close} title="Authentication">
       {/* Modal content */}
@@ -92,10 +71,20 @@ export default function Login({
             placeholder="••••••••"
             required
           />
-          <button type="button" onClick={logIn}>
+          <button
+            type="button"
+            onClick={() => {
+              logIn({ email, password });
+            }}
+          >
             Log in
           </button>
-          <button type="button" onClick={signUp}>
+          <button
+            type="button"
+            onClick={() => {
+              signUp({ email, password });
+            }}
+          >
             Sign up
           </button>
           {/* {searchParams?.message && (
