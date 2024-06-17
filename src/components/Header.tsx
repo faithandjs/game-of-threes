@@ -1,6 +1,6 @@
 import React from "react";
 import { useDisclosure } from "@mantine/hooks";
-import Login from "./Login";
+import { Login } from "./";
 
 const Header = ({ title, sub }: HeaderTexts) => {
   const [opened, { open, close }] = useDisclosure(false);
