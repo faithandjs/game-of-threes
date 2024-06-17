@@ -30,7 +30,7 @@ const Home = () => {
       await delay(1000);
       setSelectedPaths(selected);
 
-      await delay(1500);
+      await delay(900);
       reveal_cards().play();
       setReaveled(true);
       await delay(600);
@@ -83,10 +83,15 @@ const Home = () => {
             id="ci-wrapper"
             className="grid gap-2 grid-cols-3 justify-between h-44 lg:h-72"
           >
+            {/* {Object.values(paths).map((item, key) => (
+              <svg width="40" height="40" viewBox="0 0 100 100">
+                <path d={item} fill="#fff" />
+              </svg>
+            ))} */}
             {["Flip", "and", "win"].map((item, index) => {
               const path_name: keyof typeof paths = selectedPaths
                 ? selectedPaths[index]
-                : "frame";
+                : "heart";
               return (
                 <div
                   key={index}
