@@ -23,11 +23,11 @@ const Profile = () => {
           ))} */}
       </div>
       {/* my hapes */}
-      <div className="grid gap-2 grid-cols-5 justify-between h-44 lg:h-72">
+      {/* <div className="grid gap-2 grid-cols-5 justify-between h-44 lg:h-72">
         {myPaths().map((item, key) => (
           <Shape size={30} path={item} key={key} />
         ))}
-      </div>
+      </div> */}
     </Layout>
   );
 };
