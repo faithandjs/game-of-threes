@@ -14,6 +14,8 @@ const Profile = () => {
       {/* profile name, wins, loss streak, plays left, daily plays, */}
       <div>
         {info_status === "success" &&
+          info &&
+          !info.error &&
           Object.entries(info).map((item, key) => (
             <div key={key}>
               {item[0]}:{`${item[1]}`}
