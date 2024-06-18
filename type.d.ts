@@ -13,3 +13,13 @@ type Leaderboard = {
   user_id: string;
   wins: number;
 };
+
+type Kids = { children: React.ReactNode };
+
+type ModalControl = { opened: boolean; close: () => void; open?: () => void };
+type LeaderboardRow = {
+  user_id: string;
+  display_name: string;
+  plays_per_day: number;
+  wins: number;
+};

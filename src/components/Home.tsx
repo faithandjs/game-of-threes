@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
-import gsap from "gsap";
-import { animations } from "@/utils/animations";
-import { type PathKey, getPaths, paths } from "@/utils/paths";
-import { delay, ls } from "@/utils";
-import { getGameMessage } from "@/utils/messages";
-// import { getUser } from "@/utils/supabase/actions";
-import { userInfo } from "@/utils/supabase/actions";
+import { Shape } from ".";
+import {
+  delay,
+  ls,
+  getGameMessage,
+  animations,
+  type PathKey,
+  paths,
+  updateBoard,
+  getPaths,
+} from "@/utils";
+// import { useGetPaths } from "@/query";
 
 const Home = () => {
   const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
@@ -14,10 +19,10 @@ const Home = () => {
   const [pause, setPause] = useState(false);
   const [won, setWon] = useState(false);
   const [msg, setMsg] = useState<string>();
+  //   const { data: get_paths, status: get_path_status } = useGetPaths();
 
   const refresh = useCallback(async () => {
     const loss = ls().get("loss-streak");
-    const untrackedWins = ls().get("untracked-win");
 
     const { conceal_cards, reveal_cards } = animations();
     conceal_cards().play();
@@ -27,7 +32,7 @@ const Home = () => {
       setWon(false);
       setPause(true);
       setMsg(undefined);
-      // const selected = ["star", "star", "star"];
+      //   const selected = ["star", "star", "star"];
       const selected = getPaths();
       const new_msg = getGameMessage(selected);
       setReaveled(false);
@@ -43,8 +48,7 @@ const Home = () => {
 
       await delay(300);
       if (new Set(selected).size === 1) {
-        ls().set("loss-streak", 0);
-        ls().set("untracked-win", 0);
+        updateBoard(1); // mutation
 
         setWon(true);
         await delay(2500);
@@ -75,29 +79,14 @@ const Home = () => {
     };
   }, [pause]); // Dependency array includes 'pause'
 
-  useEffect(() => {
-    // userInfo();
-    const { ci_tl } = animations();
-    ci_tl.play();
-    return () => {
-      ci_tl.kill();
-    };
-  }, []);
-  //   getUser();
-  // console.log(won(), pause, count);
   return (
-    <div className="flex pt-60 gap-5 justify-center min-h-screen ">
+    <div className="flex py-[20vh] gap-5 justify-center  ">
       <div className="max-w-[700px] w-full space-y-9">
         <div className="space-y-5">
           <div
             id="ci-wrapper"
             className="grid gap-2 grid-cols-3 justify-between h-44 lg:h-72"
           >
-            {/* {Object.values(paths).map((item, key) => (
-              <svg width="40" height="40" viewBox="0 0 100 100">
-                <path d={item[0]} fill={item[1]} />
-              </svg>
-            ))} */}
             {["Flip", "and", "win"].map((item, index) => {
               const path_name: keyof typeof paths = selectedPaths
                 ? selectedPaths[index]
@@ -106,20 +95,18 @@ const Home = () => {
               return (
                 <div
                   key={index}
-                  className="card h-full w-full flex justify-center items-center rounded-sm relative opacity-0 translate-y-5"
+                  className="card h-full w-full flex justify-center items-center rounded-sm relative opacity- translate-y-5"
                 >
                   <div className="front">{item}</div>
 
                   <div className="back bg-foreground h-full w-full absolute z-10 opacity-0 flex justify-center items-center ">
                     <div>
-                      <svg width="40" height="40" viewBox="0 0 100 100">
-                        <path d={path_dets[0]} fill={path_dets[1]} />
-                      </svg>
+                      <Shape size={40} path={path_name} />
                     </div>
                   </div>
                 </div>
               );
-            })}{" "}
+            })}
           </div>
           <div className="text-center">
             <button
@@ -134,6 +121,13 @@ const Home = () => {
         </div>
 
         {msg && <div>{msg} replay in 15secs </div>}
+        {/* <div className="grid gap-2 grid-cols-5 justify-between h-44 lg:h-72">
+          {Object.values(paths).map((item, key) => (
+            <svg width="40" height="40" viewBox="0 0 100 100">
+              <path d={item[0]} fill={item[1]} />
+            </svg>
+          ))}
+        </div> */}
       </div>
     </div>
   );

@@ -1,12 +1,66 @@
+import SB_API from "@/utils/supabase/api";
+import { createClient as SBCreateClientComponent } from "@/utils/supabase/component";
+import { createClient as SBCreateClientServer } from "@/utils/supabase/server-props";
+import { createClient as SBCreateClientStatic } from "@/utils/supabase/static-props";
+import {
+  getUser,
+  joinBoard,
+  leaderboard,
+  logIn,
+  searchTable,
+  signOut,
+  signUp,
+  updateBoard,
+  updateUser,
+  userInfo,
+} from "@/utils/supabase/actions";
+import {
+  almostMessages,
+  getGameMessage,
+  loseMessages,
+  winMessages,
+} from "@/utils/messages";
+import { type PathKey, getPaths, paths, myPaths } from "@/utils/paths";
+import { animations } from "@/utils/animations";
+
+export {
+  almostMessages,
+  animations,
+  getGameMessage,
+  getPaths,
+  getUser,
+  joinBoard,
+  leaderboard,
+  logIn,
+  loseMessages,
+  myPaths,
+  paths,
+  searchTable,
+  SB_API,
+  SBCreateClientComponent,
+  SBCreateClientServer,
+  SBCreateClientStatic,
+  signOut,
+  signUp,
+  updateBoard,
+  updateUser,
+  userInfo,
+  winMessages,
+  type PathKey,
+};
+
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 export const ls = () => {
   return {
-    get: (name: string) =>
-      localStorage.getItem(name) ? JSON.parse(localStorage.getItem(name)!) : 0,
+    get: (name: string, fall: any = 0) =>
+      localStorage.getItem(name)
+        ? JSON.parse(localStorage.getItem(name)!)
+        : fall,
     set: (name: string, value: any) => {
       localStorage.setItem(name, JSON.stringify(value));
     },
+    remove: (name: string) => localStorage.removeItem(name),
   };
 };

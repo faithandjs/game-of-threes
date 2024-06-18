@@ -1,30 +1,85 @@
 import { createClient } from "@/utils/supabase/static-props";
-import { logIn, signOut, signUp, updateUser, userInfo } from "./auth";
+import { logIn, signOut, signUp, updateUser, getUser } from "./auth";
+import { ls } from "@/utils";
 const supabase = createClient();
 
-export const populateUserInfoTable = async () => {};
+export const leaderboard = async () => {
+  const { data, error } = await supabase.from("leaderboard").select();
 
-export const getUser = async () => {
-  const { data, error } = await supabase.auth.getUser();
-  // const { data, error } = await supabase.auth.getSession();
-
-  console.log(data, error);
+  return data?.sort((a, b) => b.wins - a.wins) as Leaderboard[];
 };
 
-export const updateBoard = async () => {
-  const user_id = "your_user_id_here"; // Replace with your actual user_id
-  // supabase.auth.admin.getUserById();
-  // const { data, error } = await supabase
-  //   .from("leaderboard")
-  //   .update({ wins: supabase.sql("wins + 1") }) // Increment wins by 1
-  //   .eq("user_id", user_id) // Filter by your user_id
-  //   .single();
+export const userInfo = async () => {
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (user) {
+    const { data, error } = await supabase
+      .from("leaderboard")
+      .select("*")
+      .eq("user_id", user.id)
+      .single();
+    if (data) {
+      ls().set("user_info", data);
+      return data;
+    } else {
+      console.log(error?.message);
+      return;
+    }
+  }
+  if (error) {
+    return { error: true };
+  }
+  return;
 };
-export const joinBoard = async () => {
-  const { data, error } = await supabase
-    .from("leaderboard")
-    .insert([{ some_column: "someValue", other_column: "otherValue" }])
-    .select();
+
+export const updateBoard = async (count: number) => {
+  const data = await userInfo();
+  const untrackedWins = ls().get("untracked-win");
+
+  ls().set("loss-streak", 0);
+  if (data) {
+    const { data: updateData, error: updateError } = await supabase
+      .from("leaderboard")
+      .update({ wins: data.wins + count })
+      .eq("user_id", data.user_id);
+
+    if (updateError) {
+      console.error("Error updating wins:", updateError);
+    } else {
+      console.log("Updated wins:", updateData);
+    }
+    ls().set("untracked-win", 0);
+  } else {
+    ls().set("untracked-win", untrackedWins + 1);
+  }
+};
+
+export const joinBoard = async ({
+  user_id,
+  display_name,
+  plays_per_day,
+  wins,
+}: LeaderboardRow) => {
+  const exists = await userInfo();
+  if (!exists) {
+    const { data, error } = await supabase.from("leaderboard").insert([
+      {
+        user_id,
+        display_name,
+        plays_per_day,
+        wins,
+      },
+    ]);
+
+    if (error) {
+      console.error("Error adding new row:", error);
+    } else {
+      console.log("New row added:", data);
+    }
+  }
 };
 
 export const searchTable = async (search: string) => {
@@ -35,4 +90,4 @@ export const searchTable = async (search: string) => {
     .ilike("display_name", search.trim());
 };
 
-export { logIn, signOut, signUp, updateUser, userInfo };
+export { logIn, signOut, signUp, updateUser, getUser };
