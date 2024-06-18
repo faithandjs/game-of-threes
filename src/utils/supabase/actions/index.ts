@@ -22,7 +22,7 @@ export const userInfo = async () => {
       .eq("user_id", user.id)
       .single();
     if (data) {
-      ls().set("user_info", data);
+      // ls().set("user_info", data);
       return data;
     } else {
       console.log(error?.message);
