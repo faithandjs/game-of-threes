@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import { delay, logIn, signUp } from "@/utils";
-import CustomModal from "./Modal";
-import { useLogin } from "@/query";
+import { delay } from "@/utils";
+import CustomModal from ".";
+import { useLogin, useSignin } from "@/query";
 
 const Signin = ({
   opened,
@@ -10,7 +10,8 @@ const Signin = ({
   openMenu,
 }: ModalControl & { openMenu: () => void }) => {
   const router = useRouter();
-  const { mutate: login } = useLogin();
+  const { mutate: login } = useLogin(close);
+  const { mutate: signin } = useSignin(close);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -66,7 +67,7 @@ const Signin = ({
             <button
               type="button"
               onClick={() => {
-                signUp({ email, password });
+                signin({ email, password });
               }}
             >
               Sign up

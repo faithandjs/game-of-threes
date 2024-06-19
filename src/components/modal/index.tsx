@@ -1,7 +1,7 @@
 import React from "react";
-import { Modal } from "@mantine/core";
-import { delay, paths } from "@/utils";
-import Shape from "./ShapeContainer";
+import { Modal, ScrollArea } from "@mantine/core";
+import { delay } from "@/utils";
+import { Shape } from "@/components";
 
 const CustomModal = ({
   children,
@@ -31,6 +31,7 @@ const CustomModal = ({
       fullScreen
       centered
       w={"100%"}
+      scrollAreaComponent={!center ? ScrollArea.Autosize : undefined}
       classNames={{
         content: "!bg-transparent",
         body: `!h-full flex justify-center ${center && "items-center"}`,
@@ -49,7 +50,7 @@ const CustomModal = ({
     >
       <button
         onClick={close}
-        className={`absolute top-6 right-6 transition-all duration-75 p-2 ${
+        className={`absolute top-7 sm:top-10 sm:right-6 right-1 transition-all duration-75 p-2 ${
           opened ? "opacity-100 rotate-0" : "opacity-0 -rotate-45"
         }`}
       >
@@ -58,7 +59,7 @@ const CustomModal = ({
       {showMenu?.show && (
         <button
           onClick={showMenu.switch}
-          className={`absolute bottom-10 right-6 transition-all duration-75 p-2 ${
+          className={`absolute bottom-2 sm:bottom-10 sm:right-6 right-1 transition-all duration-75 p-2 ${
             !opened ? "opacity-0 rotate-0" : "opacity-100 rotate-45 "
           }`}
         >

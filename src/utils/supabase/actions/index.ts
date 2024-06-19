@@ -1,4 +1,4 @@
-import { createClient } from "@/utils/supabase/static-props";
+import { createClient } from "@/utils/supabase/base/static-props";
 import { logIn, signOut, signUp, updateUser, getUser } from "./auth";
 import { ls } from "@/utils";
 const supabase = createClient();
@@ -22,7 +22,6 @@ export const userInfo = async () => {
       .eq("user_id", user.id)
       .single();
     if (data) {
-      // ls().set("user_info", data);
       return data;
     } else {
       console.log(error?.message);
@@ -82,11 +81,11 @@ export const joinBoard = async ({
   }
 };
 
+// add to leaderboard
 export const searchTable = async (search: string) => {
   let { data: leaderboard, error } = await supabase
     .from("leaderboard")
     .select("*")
-    // Filters
     .ilike("display_name", search.trim());
 };
 

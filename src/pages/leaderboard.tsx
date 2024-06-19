@@ -1,11 +1,10 @@
 import React from "react";
-import { createClient } from "@/utils/supabase/static-props";
 import { Layout } from "@/components";
 import { useLeaderboard } from "@/query";
 
 const Leaderboard = () => {
   const { data, status } = useLeaderboard();
-
+  console.log(data, status);
   return (
     <Layout title="leaderboard" sub={"the luckiests"}>
       <div>
@@ -16,19 +15,17 @@ const Leaderboard = () => {
           </div>
           {status === "success" && (
             <div className="child:border-b">
-              {[...data, ...data, ...data, ...data].map(
-                ({ display_name, wins }, key) => {
-                  return (
-                    <div
-                      key={key}
-                      className="grid grid-cols-2 gap-4 border-b-g2 p-4"
-                    >
-                      <div>{display_name}</div>
-                      <div>{wins}</div>
-                    </div>
-                  );
-                }
-              )}
+              {[...data, ...data].map(({ display_name, wins }, key) => {
+                return (
+                  <div
+                    key={key}
+                    className="grid grid-cols-2 gap-4 border-b-g2 p-4"
+                  >
+                    <div>{display_name}</div>
+                    <div>{wins}</div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

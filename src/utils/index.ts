@@ -1,7 +1,7 @@
-import SB_API from "@/utils/supabase/api";
-import { createClient as SBCreateClientComponent } from "@/utils/supabase/component";
-import { createClient as SBCreateClientServer } from "@/utils/supabase/server-props";
-import { createClient as SBCreateClientStatic } from "@/utils/supabase/static-props";
+import SB_API from "@/utils/supabase/base/api";
+import { createClient as SBCreateClientComponent } from "@/utils/supabase/base/component";
+import { createClient as SBCreateClientServer } from "@/utils/supabase/base/server-props";
+import { createClient as SBCreateClientStatic } from "@/utils/supabase/base/static-props";
 import {
   getUser,
   joinBoard,

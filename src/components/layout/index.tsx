@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useDisclosure } from "@mantine/hooks";
-import { About, Footer, Header, Login, Menu } from "./";
+import { About, Footer, Header, Login, Menu } from "..";
 import { useMyInfo } from "@/query";
 import { ls } from "@/utils";
 
@@ -14,14 +14,20 @@ const Layout = ({
   const [openMenu, setMenu] = useDisclosure(false);
   const [openLogin, setLogin] = useDisclosure(false);
   const [openAbout, setAbout] = useDisclosure(false);
-  const { refetch } = useMyInfo();
+  const { data, refetch, status } = useMyInfo();
 
   useEffect(() => {
     const user = ls().get("user_info");
-    if (!user) {
-      void refetch();
+    if (status === "success" && data && !data.error) {
+      ls().set("user_info", data);
+    } else {
+      if (user) {
+        // if no data, set data as ls data
+      } else {
+        // void refetch();
+      }
     }
-  }, []);
+  }, [status]);
 
   return (
     <>

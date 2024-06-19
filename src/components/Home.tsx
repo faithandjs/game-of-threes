@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Shape } from ".";
 import {
   delay,
@@ -7,21 +7,22 @@ import {
   animations,
   type PathKey,
   paths,
-  updateBoard,
   getPaths,
 } from "@/utils";
-// import { useGetPaths } from "@/query";
+import { useMyPaths, useUpdateBoard } from "@/query";
 
 const Home = () => {
   const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
-  const [revealed, setReaveled] = useState(false);
+  const { data: myPaths, status: myPathStatus } = useMyPaths();
+  const { mutate: updateBoard } = useUpdateBoard();
+
   const [count, setCount] = useState<null | number>(null);
   const [pause, setPause] = useState(false);
   const [won, setWon] = useState(false);
   const [msg, setMsg] = useState<string>();
-  //   const { data: get_paths, status: get_path_status } = useGetPaths();
 
   const refresh = useCallback(async () => {
+    if (!myPaths) return;
     const loss = ls().get("loss-streak");
 
     const { conceal_cards, reveal_cards } = animations();
@@ -33,16 +34,14 @@ const Home = () => {
       setPause(true);
       setMsg(undefined);
       //   const selected = ["star", "star", "star"];
-      const selected = getPaths();
+      const selected = getPaths(myPaths);
       const new_msg = getGameMessage(selected);
-      setReaveled(false);
 
       await delay(500);
       setSelectedPaths(selected);
 
       await delay(500);
       reveal_cards().play();
-      setReaveled(true);
       await delay(600);
       setMsg(new_msg);
 
@@ -71,13 +70,12 @@ const Home = () => {
       }
     }
 
-    // Cleanup function
     return () => {
       if (intervalId) {
         clearInterval(intervalId);
       }
     };
-  }, [pause]); // Dependency array includes 'pause'
+  }, [pause, myPathStatus]);
 
   return (
     <div className="flex py-[20vh] gap-5 justify-center  ">

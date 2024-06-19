@@ -1,30 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  QueryKey,
+} from "@tanstack/react-query";
 
 import { builder } from "./builder";
+import { ls } from "@/utils";
 
-// export function useFetchQuickLinks(email: string) {
-//   return useQuery({
-//     queryKey: builder.quick_links.getting.get(email),
-//     queryFn: () => builder.use().quick_links.getting(email),
-//   });
-// }
-
-// export function useMyPaths() {
-//   return useQuery({
-//     queryKey: builder.my_paths.get(),
-//     queryFn: builder.use().my_paths,
-//   });
-// }
-// export function useGetPaths() {
-//   return useQuery({
-//     queryKey: builder.get_paths.get(),
-//     queryFn: builder.use().get_paths,
-//   });
-// }
+const invalidate = (qc: QueryClient, key?: QueryKey) => {
+  qc.invalidateQueries({ queryKey: key ?? builder.userInfo.get() });
+};
+// QUERIES
 export function useMyInfo() {
   return useQuery({
-    queryKey: builder.my_info.get(),
-    queryFn: builder.use().my_info,
+    queryKey: builder.userInfo.get(),
+    queryFn: builder.use().userInfo,
   });
 }
 export function useLeaderboard() {
@@ -33,15 +25,107 @@ export function useLeaderboard() {
     queryFn: builder.use().leaderboard,
   });
 }
-export function useLogin() {
+export function useMyPaths() {
+  return useQuery({
+    queryKey: builder.myPaths.get(),
+    queryFn: builder.use().myPaths,
+  });
+}
+export function useGetUser() {
+  return useQuery({
+    queryKey: builder.getUser.get(),
+    queryFn: builder.use().getUser,
+  });
+}
+
+// MUTATION
+export function useSignin(close: () => void) {
+  const qc = useQueryClient();
+
   return useMutation({
-    mutationKey: builder.logIn.get(),
+    onSuccess: (data) => {
+      // notif
+      close();
+      invalidate(qc);
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+    mutationFn: (details: AuthDetails) => builder.use().signUp(details),
+  });
+}
+export function useLogin(close: () => void) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    onSuccess: (data) => {
+      // notif
+      invalidate(qc);
+    },
+    onError: (err) => {
+      console.log(err);
+    },
     mutationFn: (details: AuthDetails) => builder.use().logIn(details),
   });
 }
-export function useLogout() {
+
+export function useLogout(close: () => void) {
+  const qc = useQueryClient();
+
   return useMutation({
-    mutationKey: builder.sign_out.get(),
-    mutationFn: builder.use().sign_out,
+    onSuccess: (data) => {
+      // notif
+      close();
+      ls().remove("user_info");
+      invalidate(qc);
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+    mutationFn: builder.use().signOut,
+  });
+}
+export function useUpdateUser() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    onSuccess: (data) => {
+      // notif
+      invalidate(qc);
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+    mutationFn: (update: Record<string, any>) =>
+      builder.use().updateUser(update),
+  });
+}
+export function useUpdateBoard() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    onSuccess: (data) => {
+      // notif
+      invalidate(qc);
+      invalidate(qc, builder.leaderboard.get());
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+    mutationFn: (count: number) => builder.use().updateBoard(count),
+  });
+}
+export function useJoinBoard() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    onSuccess: (data) => {
+      // notif
+      invalidate(qc, builder.leaderboard.get());
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+    mutationFn: (data: LeaderboardRow) => builder.use().joinBoard(data),
   });
 }

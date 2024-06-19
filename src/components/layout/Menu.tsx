@@ -1,11 +1,8 @@
 import React, { useState } from "react";
-import { useDisclosure } from "@mantine/hooks";
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { CustomModal, Login, Shape } from ".";
+import { CustomModal, Shape } from "..";
 import { delay, paths } from "@/utils";
 import { useRouter } from "next/router";
-import { useLogin, useLogout, useMyInfo } from "@/query";
+import { useLogout, useMyInfo } from "@/query";
 
 const Menu = ({
   close,
@@ -22,10 +19,9 @@ const Menu = ({
   openedAbout: boolean;
 }) => {
   const router = useRouter();
-  const { mutate: logout } = useLogout();
+  const { mutate: logout } = useLogout(close);
   const { data, status } = useMyInfo();
   const [clicked, setClicked] = useState<string | undefined>();
-  console.log(data);
   return (
     <div>
       <CustomModal
@@ -66,8 +62,9 @@ const Menu = ({
                   openAbout();
                 },
                 replace: true,
+                color: "#00995e",
               },
-              status === "success" && data && !data.error
+              status === "success" && !data.error
                 ? {
                     label: "logout",
                     path: paths.star,
@@ -77,6 +74,7 @@ const Menu = ({
                       logout();
                     },
                     replace: true,
+                    color: "red",
                   }
                 : {
                     label: "login",
@@ -88,7 +86,7 @@ const Menu = ({
                     },
                     replace: true,
                   },
-            ].map(({ label, action, path, replace }, key) => (
+            ].map(({ label, action, path, replace, color }, key) => (
               <li key={key} className="font-pixels text-4xl text-[#4FAF44]">
                 <button
                   disabled={!!clicked}
@@ -112,8 +110,10 @@ const Menu = ({
                     } transition-opacity duration-75 absolute top-[50%] translate-y-[-50%] -left-24 z-10`}
                   >
                     <svg width="25" height="25" viewBox="0 0 100 100">
-                      <path d={path[0]} fill={path[1]} />
+                      <path d={path[0]} fill={color ?? path[1]} />
                     </svg>
+
+                    {/* <Shape path=""/> */}
                   </span>
                   <span> {label}</span>
                 </button>
@@ -124,7 +124,7 @@ const Menu = ({
       </CustomModal>
       <button
         onClick={open}
-        className={`absolute top-6 right-6 transition-all duration-75 p-2 ${
+        className={`absolute top-7 sm:top-10 sm:right-6 right-1 transition-all duration-75 p-2 ${
           opened || openedLogin || openedAbout
             ? "opacity-0 rotate-0"
             : "opacity-100 rotate-45 "

@@ -54,19 +54,20 @@ const paths = {
   ],
 };
 
-const myPaths = () => {
-  const info = ls().get("user_info");
-  let count = 5;
+const myPaths = async () => {
+  const data = await userInfo();
+  const data_ls = ls().get("user_info", undefined);
+  const info = data ?? data_ls;
   const max = Object.keys(paths).length;
-  if (info && count < max) {
+  let count = 5;
+
+  if (!!info && count < max) {
     count = count + Math.floor(info.wins / 10);
   }
   return Object.keys(paths).slice(0, count) as PathKey[];
 };
 
-const getPaths = (): PathKey[] => {
-  const path_keys = myPaths();
-
+const getPaths = (path_keys: PathKey[]) => {
   return Array.from(
     { length: 3 },
     () => path_keys[Math.floor(Math.random() * path_keys.length)]

@@ -1,11 +1,26 @@
-import About from "./About";
-import CustomModal from "./Modal";
-import Footer from "./Footer";
-import Header from "./Header";
-import Home from "./Home";
-import Layout from "./Layout";
-import Login from "./SignIn";
-import Menu from "./Menu";
-import Shape from "./ShapeContainer";
+import About from "./modal/About";
+import CustomModal from "./modal";
+import Login from "./modal/SignIn";
+import Winner from "./modal/Winner";
 
-export { About, CustomModal, Footer, Header, Home, Layout, Login, Menu, Shape };
+import Footer from "./layout/Footer";
+import Header from "./layout/Header";
+import Layout from "./layout";
+import Menu from "./layout/Menu";
+
+import Shape from "./ui/ShapeContainer";
+
+import Home from "./Home";
+
+export {
+  About,
+  CustomModal,
+  Footer,
+  Header,
+  Home,
+  Layout,
+  Login,
+  Menu,
+  Shape,
+  Winner,
+};

@@ -6,7 +6,8 @@
 @tailwind utilities;
 
 :root {
-  --background-color: #ffffff;
+  --background-color: #222211;
+  /* --background-color: #ffffff; */
   --text-color: #000000;
   --back-color: #484848;
   --gray-1: #e6e7eb;
@@ -16,7 +17,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background-color: #1a1a1a;
+    --background-color: #222211;
+    /* --background-color: #1a1a1a; */
     --text-color: #ffffff;
     --back-color: #dcdcdc;
     --gray-1: #e6e7eb;

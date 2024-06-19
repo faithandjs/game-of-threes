@@ -1,7 +1,7 @@
 import { delay } from "@/utils";
-import CustomModal from "./Modal";
+import CustomModal from ".";
 import { Divider } from "@mantine/core";
-import Shape from "./ShapeContainer";
+import { Shape } from "@/components";
 
 const About = ({
   opened,
@@ -26,7 +26,7 @@ const About = ({
           },
         }}
       >
-        <div className="pt-[10vh]">
+        <div className="py-10 sm:pt-[10vh]">
           <h2 className="uppercase font-pixels text-5xl tracking-wider">
             about
           </h2>
