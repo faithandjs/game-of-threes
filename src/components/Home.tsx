@@ -23,6 +23,7 @@ const Home = () => {
 
   const refresh = useCallback(async () => {
     if (!myPaths) return;
+
     const loss = ls().get("loss-streak");
 
     const { conceal_cards, reveal_cards } = animations();
@@ -33,6 +34,7 @@ const Home = () => {
       setWon(false);
       setPause(true);
       setMsg(undefined);
+
       //   const selected = ["star", "star", "star"];
       const selected = getPaths(myPaths);
       const new_msg = getGameMessage(selected);
@@ -75,7 +77,7 @@ const Home = () => {
         clearInterval(intervalId);
       }
     };
-  }, [pause, myPathStatus]);
+  }, [pause, myPathStatus, myPaths]);
 
   return (
     <div className="flex py-[20vh] gap-5 justify-center  ">
@@ -88,7 +90,7 @@ const Home = () => {
             {["Flip", "and", "win"].map((item, index) => {
               const path_name: keyof typeof paths = selectedPaths
                 ? selectedPaths[index]
-                : "heart";
+                : "frame";
               const path_dets = paths[path_name];
               return (
                 <div

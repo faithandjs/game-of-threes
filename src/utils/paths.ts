@@ -61,9 +61,10 @@ const myPaths = async () => {
   const max = Object.keys(paths).length;
   let count = 5;
 
-  if (!!info && count < max) {
+  if (!!info && !info.error && count < max) {
     count = count + Math.floor(info.wins / 10);
   }
+
   return Object.keys(paths).slice(0, count) as PathKey[];
 };
 

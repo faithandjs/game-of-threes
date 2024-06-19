@@ -28,6 +28,13 @@ const Layout = ({
       }
     }
   }, [status]);
+  useEffect(() => {
+    const firstTimer = ls().get("initial");
+    if (!firstTimer) {
+      setAbout.open();
+      ls().set("initial", true);
+    }
+  }, []);
 
   return (
     <>
