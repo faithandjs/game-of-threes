@@ -29,11 +29,25 @@ const Layout = ({
     }
   }, [status]);
   useEffect(() => {
-    const firstTimer = ls().get("initial");
+    // prompt about on initial opening
+    const firstTimer = ls().get("initial-load");
     if (!firstTimer) {
       setAbout.open();
-      ls().set("initial", true);
+      ls().set("initial-load", true);
     }
+
+    const handler = () => {
+      const firstTimeWin = ls().get("initial-win", false);
+      if (firstTimeWin) {
+        setLogin.open();
+        console.log("login to save wins");
+      }
+    };
+    window.addEventListener("storage", handler);
+
+    return () => {
+      window.removeEventListener("storage", handler);
+    };
   }, []);
 
   return (

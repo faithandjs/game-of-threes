@@ -49,7 +49,11 @@ const Home = () => {
 
       await delay(300);
       if (new Set(selected).size === 1) {
-        updateBoard(1); // mutation
+        const init_win = ls().get("initial-win");
+        if (!init_win) {
+          ls().set("initial-win", true);
+        }
+        updateBoard(1);
 
         setWon(true);
         await delay(2500);

@@ -35,6 +35,7 @@ const CustomModal = ({
       classNames={{
         content: "!bg-transparent",
         body: `!h-full flex justify-center ${center && "items-center"}`,
+        overlay: "!bg-overlay",
       }}
       withCloseButton={false}
       transitionProps={{
@@ -43,9 +44,9 @@ const CustomModal = ({
         timingFunction: "linear",
       }}
       overlayProps={{
-        backgroundOpacity: 0.15,
+        // backgroundOpacity: 0.15,
         blur: 5,
-        bg: "#222211cf",
+        // bg: "",
       }}
     >
       <button

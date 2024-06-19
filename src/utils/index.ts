@@ -54,10 +54,10 @@ export const delay = (ms: number) =>
 
 export const ls = () => {
   return {
-    get: (name: string, fall: any = 0) =>
+    get: (name: string, fall?: any) =>
       localStorage.getItem(name)
         ? JSON.parse(localStorage.getItem(name)!)
-        : fall,
+        : fall ?? 0,
     set: (name: string, value: any) => {
       localStorage.setItem(name, JSON.stringify(value));
     },

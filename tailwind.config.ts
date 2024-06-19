@@ -24,6 +24,7 @@ const config: Config = {
         foreground: "var(--back-color)",
         g1: "var(--gray-1)",
         g2: "var(--gray-2)",
+        overlay: "var(--overlay)",
       },
     },
   },

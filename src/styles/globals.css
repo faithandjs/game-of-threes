@@ -6,28 +6,28 @@
 @tailwind utilities;
 
 :root {
-  --background-color: #222211;
-  /* --background-color: #ffffff; */
+  --background-color: #dadada;
   --text-color: #000000;
   --back-color: #484848;
   --gray-1: #e6e7eb;
   --gray-2: #f0f0f05a;
+  --overlay: #6d6d6c45;
   /* --gray-2: #f0f0f0cf; */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background-color: #222211;
-    /* --background-color: #1a1a1a; */
     --text-color: #ffffff;
     --back-color: #dcdcdc;
     --gray-1: #e6e7eb;
     --gray-2: #e0e0e0;
+    --overlay: #222211cf;
   }
 }
 
 body {
-  background-color: var(--background-color);
+  background-color: var(--background-color) !important;
   color: var(--text-color);
 }
 

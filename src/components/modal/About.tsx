@@ -70,7 +70,7 @@ const About = ({
                 >
                   <Shape size={15} path={"close"} className="rotate-45 mt-1" />
                 </button>
-                opens the menu
+                opens menu
               </li>
               <li className="flex gap-3 items-center">
                 <button
@@ -86,7 +86,7 @@ const About = ({
                     className="mt-1"
                   />
                 </button>
-                closes the overlay
+                closes overlay
               </li>
             </ul>
           </div>
