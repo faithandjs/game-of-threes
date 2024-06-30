@@ -13,7 +13,7 @@ const Leaderboard = () => {
       if (rank < 0) {
         return (
           <span>
-            You're not on the board,&nbsp;
+            You&apos;re not on the board,&nbsp;
             <button
               className="text-[#058cd7] hover:underline"
               onClick={() => {
@@ -26,7 +26,12 @@ const Leaderboard = () => {
           </span>
         );
       } else {
-        return `you're number ${rank + 1}`;
+        return (
+          <p className="flex items-center justify-center">
+            You&apos;re number {rank + 1}
+            {/* <Shape size={16} path={"star"} color="red" /> */}
+          </p>
+        );
       }
     }
     return "the luckiests";

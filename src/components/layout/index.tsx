@@ -25,7 +25,7 @@ const Layout = ({
 
   useEffect(() => {
     const user = ls().get("user_info", null);
-    console.log(user);
+    // console.log(user);
     if (status === "success" && data && !data.error) {
       ls().set("user_info", data);
     } else {
