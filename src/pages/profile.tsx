@@ -6,22 +6,27 @@ import React, { useState } from "react";
 const Profile = () => {
   const { data: paths, status: path_status } = useMyPaths();
   const { data: info, status: info_status } = useMyInfo();
-  console.log(info, info_status);
 
   return (
     <Layout
       sub={(openLogin) => (
-        <p>
-          <button
-            className="text-[#058cd7] hover:underline"
-            onClick={() => {
-              setTimeout(() => openLogin(), 200);
-            }}
-          >
-            Login
-          </button>
-          &nbsp;to see your details
-        </p>
+        <>
+          {info_status !== "success" ? (
+            <p>
+              <button
+                className="text-[#058cd7] hover:underline"
+                onClick={() => {
+                  setTimeout(() => openLogin(), 200);
+                }}
+              >
+                Login
+              </button>
+              &nbsp;to see your details
+            </p>
+          ) : (
+            <></>
+          )}
+        </>
       )}
       title="profile"
     >
@@ -31,27 +36,12 @@ const Profile = () => {
           <div>
             {info_status === "success" ? (
               <>
-                {info.error ? (
-                  <>
-                    {/* <button
-                      className="text-[#058cd7] hover:underline"
-                      onClick={() => {
-                        setTimeout(() => openLogin(), 200);
-                      }}
-                    >
-                      login pls
-                    </button> */}
-                  </>
-                ) : (
-                  <>
-                    <div>{info.display_name}</div>
-                    <div>{info.wins} wins</div>
-                    <div>{info.plays_per_day}/100 plays</div>
-                  </>
-                )}
+                <div>{info.display_name}</div>
+                <div>{info.wins} wins</div>
+                <div>{info.plays_per_day}/100 plays</div>
               </>
             ) : (
-              <>skeldun</>
+              <></>
             )}
           </div>
           {/* my shapes */}

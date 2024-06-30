@@ -60,7 +60,7 @@ const CustomModal = ({
       {showMenu?.show && (
         <button
           onClick={showMenu.switch}
-          className={`absolute bottom-2 sm:bottom-10 sm:right-6 right-1 transition-all duration-75 p-2 ${
+          className={`absolute bottom-2 sm:bottom-10 sm:right-6 right-3 transition-all duration-75 p-2 ${
             !opened ? "opacity-0 rotate-0" : "opacity-100 rotate-45 "
           }`}
         >

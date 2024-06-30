@@ -5,35 +5,41 @@ import { delay } from "@/utils";
 
 const Leaderboard = () => {
   const { data, status } = useLeaderboard();
-  const { data: user, status: userStatus } = useGetUser();
+  const { data: user, status: userStatus, error: userError } = useGetUser();
 
   const getSub = (openLogin: () => void) => {
-    if (status === "success" && userStatus === "success") {
-      const rank = data.findIndex((item) => item.user_id === user.id);
-      if (rank < 0) {
-        return (
-          <span>
-            You&apos;re not on the board,&nbsp;
-            <button
-              className="text-[#058cd7] hover:underline"
-              onClick={() => {
-                delay(200);
-                openLogin();
-              }}
-            >
-              login in
-            </button>
-          </span>
-        );
+    if (status === "success") {
+      if (userStatus === "success") {
+        const rank = data.findIndex((item) => item.user_id === user.id);
+        if (rank < 0) {
+        } else {
+          return (
+            <p className="flex items-center justify-center">
+              You&apos;re number {rank + 1}
+              {/* <Shape size={16} path={"star"} color="red" /> */}
+            </p>
+          );
+        }
       } else {
-        return (
-          <p className="flex items-center justify-center">
-            You&apos;re number {rank + 1}
-            {/* <Shape size={16} path={"star"} color="red" /> */}
-          </p>
-        );
+        if (userError?.message === "Auth session missing!") {
+          return (
+            <span>
+              You&apos;re not on the board,&nbsp;
+              <button
+                className="text-[#058cd7] hover:underline"
+                onClick={() => {
+                  delay(200);
+                  openLogin();
+                }}
+              >
+                login in
+              </button>
+            </span>
+          );
+        }
       }
     }
+
     return "the luckiests";
   };
 

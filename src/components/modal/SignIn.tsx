@@ -4,6 +4,7 @@ import { delay, googleSignUp } from "@/utils";
 import CustomModal from ".";
 import { useLogin, useSignin } from "@/query";
 import {
+  Button,
   CloseButton,
   Input,
   PasswordInput,
@@ -17,8 +18,8 @@ const Signin = ({
   close,
   openMenu,
 }: ModalControl & { openMenu: () => void }) => {
-  const { mutate: login } = useLogin(close);
-  const { mutate: signin } = useSignin(close);
+  const { mutate: login, status: loginStatus } = useLogin(close);
+  const { mutate: signin, status: signinStatus } = useSignin(close);
   const [extra, setExtra] = useState(false);
 
   const [{ email, name, password }, setDets] = useState({
@@ -115,16 +116,9 @@ const Signin = ({
                 </div>
                 <div className="flex gap-1 child:w-1/2">
                   <Tabs.Panel value="l">
-                    {/* <Transition
-                      mounted={!extra}
-                      transition={"fade"}
-                      duration={200}
-                      timingFunction="ease"
-                      keepMounted
-                    >
-                      {(styles) => ( */}
-                    <button
-                      // style={styles}
+                    <Button
+                      unstyled
+                      loading={loginStatus === "pending"}
                       className="bg-lime-700 py-2 rounded-l-md w-full"
                       type="button"
                       onClick={() => {
@@ -132,21 +126,12 @@ const Signin = ({
                       }}
                     >
                       Log in
-                    </button>
-                    {/* )}
-                    </Transition> */}
+                    </Button>
                   </Tabs.Panel>
                   <Tabs.Panel value="s">
-                    {/* <Transition
-                      mounted={extra}
-                      transition={"fade"}
-                      duration={200}
-                      timingFunction="ease"
-                      keepMounted
-                    >
-                      {(styles) => ( */}
-                    <button
-                      // style={styles}
+                    <Button
+                      unstyled
+                      loading={signinStatus === "pending"}
                       className="bg-lime-700 py-2 rounded-l-md w-full"
                       type="button"
                       onClick={() => {
@@ -154,9 +139,7 @@ const Signin = ({
                       }}
                     >
                       Sign up
-                    </button>
-                    {/* )}
-                    </Transition> */}
+                    </Button>
                   </Tabs.Panel>
                   <button
                     type="button"

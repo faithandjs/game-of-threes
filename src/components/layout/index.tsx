@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { About, Footer, Header, Login, Menu } from "..";
 import { useGetUser, useMyInfo } from "@/query";
 import { joinBoard, ls } from "@/utils";
+import { notif } from "@/utils/notification";
 
 const Layout = ({
   children,
@@ -26,7 +27,7 @@ const Layout = ({
   useEffect(() => {
     const user = ls().get("user_info", null);
     // console.log(user);
-    if (status === "success" && data && !data.error) {
+    if (status === "success" && data) {
       ls().set("user_info", data);
     } else {
       if (status === "error" && userStatus === "success" && userdata.id) {
@@ -48,6 +49,8 @@ const Layout = ({
   }, [status]);
 
   useEffect(() => {
+    notif({}).waiting();
+    notif({}).def();
     // prompt about on initial opening
     const firstTimer = ls().get("initial-load");
     if (!firstTimer) {

@@ -38,7 +38,8 @@ export const userInfo = async () => {
     }
   }
   if (error) {
-    return { error: true };
+    console.log(error.message);
+    throw new Error("Couldn't get user");
   }
   return;
 };
@@ -84,6 +85,7 @@ export const joinBoard = async ({
 
     if (error) {
       console.error("Error adding new row:", error);
+      throw new Error("Couldn't join board");
     } else {
       console.log("New row added:", data);
     }

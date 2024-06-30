@@ -16,17 +16,17 @@ export const googleSignUp = async () => {
 export const logIn = async (details: AuthDetails) => {
   const { error, data } = await supabase.auth.signInWithPassword(details);
   if (error) {
-    let message = "";
+    console.log(error);
+    let message = "Error occured😕";
     const msg = error.message;
     if (msg === "Email not confirmed") {
-      // console.log(msg, "🤚🏾, check your mail for confirmation email");
-      message = `${msg}, 🤚🏾, check your mail for confirmation email`;
+      message = `Check your mail for confirmation email🤚🏾`;
     }
     if (msg === "Invalid login credentials") {
-      // console.log(msg, "🤚🏾, confirm your credentials before re-attempt");
-      message = `${msg}, 🤚🏾, confirm your credentials before re-attempt`;
+      message = `Confirm your credentials before re-attempt🤚🏾`;
     }
-    return { error: true, message };
+
+    throw new Error(message);
   }
 
   joinBoard({
@@ -40,18 +40,17 @@ export const logIn = async (details: AuthDetails) => {
 
 export const signUp = async (details: AuthDetails) => {
   const { error, data } = await supabase.auth.signUp(details);
+
   if (error) {
-    let message = "";
+    console.log(error);
+    let message = "Error occured😕";
     const msg = error.message;
     if (msg === "Email rate limit exceeded") {
-      // console.log(msg, "😅, check your mail for confirmation email"); // confirm
       message = `${msg}, 😅, check your mail for confirmation email`;
     }
-    // if (msg === "Invalid login credentials") {
-    //   console.log(msg, "🤚🏾, confirm your credentials before re-attempt");
-    // }
-    return { error: true, message };
+    throw new Error(message);
   }
+
   console.log(data.user, "success! check email for verification");
 
   if (data.user) {
@@ -69,7 +68,8 @@ export const signUp = async (details: AuthDetails) => {
 export const signOut = async () => {
   const { error } = await supabase.auth.signOut();
   if (error) {
-    return { error: true, message: `${error.message}, still logged in` };
+    console.log(error);
+    throw new Error(`${error.message}, still logged in`);
   }
 };
 
@@ -81,7 +81,8 @@ export const updateUser = async (update: Record<string, any>) => {
   if (user) {
     return user;
   } else {
-    return { error: true, message: error?.message ?? "" };
+    console.log(error);
+    throw new Error(`${error?.message}`);
   }
 };
 
@@ -94,6 +95,7 @@ export const getUser = async () => {
   if (user) {
     return user;
   } else {
-    return { error: true, message: error?.message ?? "", id: null };
+    console.log(error);
+    throw new Error(`${error?.message}`);
   }
 };
