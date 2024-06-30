@@ -4,6 +4,7 @@ import { createClient as SBCreateClientServer } from "@/utils/supabase/base/serv
 import { createClient as SBCreateClientStatic } from "@/utils/supabase/base/static-props";
 import {
   getUser,
+  googleSignUp,
   joinBoard,
   leaderboard,
   logIn,
@@ -29,6 +30,7 @@ export {
   getGameMessage,
   getPaths,
   getUser,
+  googleSignUp,
   joinBoard,
   leaderboard,
   logIn,

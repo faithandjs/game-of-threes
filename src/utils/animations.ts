@@ -74,7 +74,7 @@ export const animations = () => {
         card,
         {
           rotateY: 0,
-          duration: 0.1,
+          duration: 0.04,
         },
         0.1
       )
@@ -83,7 +83,7 @@ export const animations = () => {
           {
             opacity: 1,
             zIndex: 1,
-            duration: 0.1,
+            duration: 0.04,
           },
           0
         )

@@ -14,6 +14,7 @@
     "@mantine/hooks": "^7.10.2",
     "@supabase/ssr": "^0.3.0",
     "@supabase/supabase-js": "^2.43.4",
+    "@tabler/icons-react": "^3.7.0",
     "@tanstack/react-query": "^5.45.1",
     "@tanstack/react-query-devtools": "^5.40.0",
     "gsap": "^3.12.5",

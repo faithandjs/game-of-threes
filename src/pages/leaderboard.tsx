@@ -1,26 +1,63 @@
 import React from "react";
-import { Layout } from "@/components";
-import { useLeaderboard } from "@/query";
+import { Layout, Shape } from "@/components";
+import { useGetUser, useLeaderboard } from "@/query";
+import { delay } from "@/utils";
 
 const Leaderboard = () => {
   const { data, status } = useLeaderboard();
-  console.log(data, status);
+  const { data: user, status: userStatus } = useGetUser();
+
+  const getSub = (openLogin: () => void) => {
+    if (status === "success" && userStatus === "success") {
+      const rank = data.findIndex((item) => item.user_id === user.id);
+      if (rank < 0) {
+        return (
+          <span>
+            You're not on the board,&nbsp;
+            <button
+              className="text-[#058cd7] hover:underline"
+              onClick={() => {
+                delay(200);
+                openLogin();
+              }}
+            >
+              login in
+            </button>
+          </span>
+        );
+      } else {
+        return `you're number ${rank + 1}`;
+      }
+    }
+    return "the luckiests";
+  };
+
   return (
-    <Layout title="leaderboard" sub={"the luckiests"}>
-      <div>
+    <Layout title="leaderboard" sub={getSub}>
+      <div className="font-light">
         <div className="container mx-auto">
-          <div className="grid grid-cols-2 gap-4 bg-g1 p-4 text-left font-semibold">
+          <div className="grid grid-cols-3 gap-4 bg-g1 p-4 text-left font-semibold bg-green bg-opacity-40">
+            <div></div>
             <div>Name</div>
             <div>Wins</div>
           </div>
           {status === "success" && (
             <div className="child:border-b">
-              {[...data, ...data].map(({ display_name, wins }, key) => {
+              {[...data].map(({ display_name, wins, user_id }, key) => {
+                const me = userStatus === "success" && user.id === user_id;
+
                 return (
                   <div
                     key={key}
-                    className="grid grid-cols-2 gap-4 border-b-g2 p-4"
+                    className="grid grid-cols-3 gap-4 border-b-g2 p-4"
                   >
+                    <div className={`${!me && "pl-1"}`}>
+                      {me ? (
+                        <Shape size={16} path={"star"} color="red" />
+                      ) : (
+                        key + 1
+                      )}
+                    </div>
                     <div>{display_name}</div>
                     <div>{wins}</div>
                   </div>

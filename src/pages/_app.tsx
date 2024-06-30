@@ -44,6 +44,7 @@ export default function App({ Component, pageProps }: AppProps) {
           <ReactQueryDevtools />
         </MantineProvider>
       </QueryClientProvider>
+      <script src="https://accounts.google.com/gsi/client" async></script>
     </>
   );
 }

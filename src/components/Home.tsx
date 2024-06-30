@@ -23,11 +23,11 @@ const Home = () => {
 
   const refresh = useCallback(async () => {
     if (!myPaths) return;
+    const { conceal_cards, reveal_cards } = animations();
+    conceal_cards().play();
 
     const loss = ls().get("loss-streak");
 
-    const { conceal_cards, reveal_cards } = animations();
-    conceal_cards().play();
     let intervalId: NodeJS.Timeout;
 
     if (!pause) {
@@ -36,10 +36,11 @@ const Home = () => {
       setMsg(undefined);
 
       //   const selected = ["star", "star", "star"];
+
       const selected = getPaths(myPaths);
       const new_msg = getGameMessage(selected);
 
-      await delay(500);
+      await delay(750);
       setSelectedPaths(selected);
 
       await delay(500);

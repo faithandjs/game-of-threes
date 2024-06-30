@@ -3,7 +3,10 @@ type AuthDetails = {
   password: string;
 };
 
-type HeaderTexts = { title?: string; sub?: string | React.ReactNode };
+type HeaderTexts = {
+  title?: string;
+  sub?: string | React.ReactNode | ((openLogin: () => void) => React.ReactNode);
+};
 
 type Leaderboard = {
   created_at: string;

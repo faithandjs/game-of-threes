@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { CustomModal, Shape } from "..";
 import { delay, paths } from "@/utils";
 import { useRouter } from "next/router";
-import { useLogout, useMyInfo } from "@/query";
+import { useGetUser, useLogout, useMyInfo } from "@/query";
 
 const Menu = ({
   close,
@@ -19,9 +19,10 @@ const Menu = ({
   openedAbout: boolean;
 }) => {
   const router = useRouter();
-  const { mutate: logout } = useLogout(close);
-  const { data, status } = useMyInfo();
+  const { mutate: logout, status: logoutStatus } = useLogout(close);
+  const { data, status } = useGetUser();
   const [clicked, setClicked] = useState<string | undefined>();
+  // logout or logn, show status
   return (
     <div>
       <CustomModal
@@ -64,7 +65,7 @@ const Menu = ({
                 replace: true,
                 color: "#00995e",
               },
-              status === "success" && !data.error
+              status === "success" && data.id
                 ? {
                     label: "logout",
                     path: paths.star,
@@ -87,7 +88,7 @@ const Menu = ({
                     replace: true,
                   },
             ].map(({ label, action, path, replace, color }, key) => (
-              <li key={key} className="font-pixels text-4xl text-[#4FAF44]">
+              <li key={key} className="font-pixels text-4xl text-green">
                 <button
                   disabled={!!clicked}
                   onClick={
@@ -102,7 +103,7 @@ const Menu = ({
                           setClicked(undefined);
                         }
                   }
-                  className="relative flex items-center child:hover:opacity-100 text-[#F6EB14] uppercase"
+                  className="relative flex items-center child:hover:opacity-100 text-yellow uppercase"
                 >
                   <span
                     className={`${

@@ -9,8 +9,18 @@ import {
 import { builder } from "./builder";
 import { ls } from "@/utils";
 
-const invalidate = (qc: QueryClient, key?: QueryKey) => {
-  qc.invalidateQueries({ queryKey: key ?? builder.userInfo.get() });
+const defaults = (qc: QueryClient, key?: QueryKey[]) => {
+  const invalidate = (k: QueryKey) => {
+    qc.invalidateQueries({ queryKey: k });
+  };
+
+  invalidate(builder.userInfo.get());
+  invalidate(builder.getUser.get());
+  invalidate(builder.leaderboard.get());
+
+  key?.forEach((k) => {
+    invalidate(k);
+  });
 };
 // QUERIES
 export function useMyInfo() {
@@ -46,7 +56,7 @@ export function useSignin(close: () => void) {
     onSuccess: (data) => {
       // notif
       close();
-      invalidate(qc);
+      defaults(qc);
     },
     onError: (err) => {
       console.log(err);
@@ -60,7 +70,8 @@ export function useLogin(close: () => void) {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      invalidate(qc);
+      defaults(qc);
+      close();
     },
     onError: (err) => {
       console.log(err);
@@ -77,7 +88,7 @@ export function useLogout(close: () => void) {
       // notif
       close();
       ls().remove("user_info");
-      invalidate(qc);
+      defaults(qc);
     },
     onError: (err) => {
       console.log(err);
@@ -91,7 +102,7 @@ export function useUpdateUser() {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      invalidate(qc);
+      defaults(qc);
     },
     onError: (err) => {
       console.log(err);
@@ -106,8 +117,7 @@ export function useUpdateBoard() {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      invalidate(qc);
-      invalidate(qc, builder.leaderboard.get());
+      defaults(qc);
     },
     onError: (err) => {
       console.log(err);
@@ -121,7 +131,7 @@ export function useJoinBoard() {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      invalidate(qc, builder.leaderboard.get());
+      defaults(qc);
     },
     onError: (err) => {
       console.log(err);

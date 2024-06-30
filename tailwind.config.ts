@@ -9,6 +9,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: { xs: "425px" },
       fontFamily: {
         inter: ["Inter", "sans-serif"],
         pixels: ["Tiny5", "sans-serif"],
@@ -19,6 +20,8 @@ const config: Config = {
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
       colors: {
+        green: "#4FAF44",
+        yellow: "#F6EB14",
         background: "var(--background-color)",
         "text-primary": "var(--text-color)",
         foreground: "var(--back-color)",

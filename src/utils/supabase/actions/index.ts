@@ -1,12 +1,21 @@
 import { createClient } from "@/utils/supabase/base/static-props";
-import { logIn, signOut, signUp, updateUser, getUser } from "./auth";
+import {
+  logIn,
+  signOut,
+  signUp,
+  updateUser,
+  getUser,
+  googleSignUp,
+} from "./auth";
 import { ls } from "@/utils";
 const supabase = createClient();
 
 export const leaderboard = async () => {
   const { data, error } = await supabase.from("leaderboard").select();
 
-  return data?.sort((a, b) => b.wins - a.wins) as Leaderboard[];
+  return data?.sort(
+    (a: Leaderboard, b: Leaderboard) => b.wins - a.wins
+  ) as Leaderboard[];
 };
 
 export const userInfo = async () => {
@@ -89,4 +98,4 @@ export const searchTable = async (search: string) => {
     .ilike("display_name", search.trim());
 };
 
-export { logIn, signOut, signUp, updateUser, getUser };
+export { logIn, signOut, signUp, updateUser, getUser, googleSignUp };

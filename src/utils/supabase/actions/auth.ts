@@ -1,7 +1,17 @@
 import { createClient } from "@/utils/supabase/base/static-props";
 import { joinBoard } from ".";
+import { useRouter } from "next/router";
 
 const supabase = createClient();
+
+export const googleSignUp = async () => {
+  const { data } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${window.location.host}/api/auth`,
+    },
+  });
+};
 
 export const logIn = async (details: AuthDetails) => {
   const { error, data } = await supabase.auth.signInWithPassword(details);
@@ -84,6 +94,6 @@ export const getUser = async () => {
   if (user) {
     return user;
   } else {
-    return { error: true, message: error?.message ?? "" };
+    return { error: true, message: error?.message ?? "", id: null };
   }
 };
