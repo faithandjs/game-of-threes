@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Shape } from ".";
+import { Shape, Winner } from ".";
 import {
   delay,
   ls,
@@ -18,7 +18,7 @@ const Home = () => {
 
   const [count, setCount] = useState<null | number>(null);
   const [pause, setPause] = useState(false);
-  const [won, setWon] = useState(false);
+  const [won, setWon] = useState({ state: true, shape: "star" as PathKey });
   const [msg, setMsg] = useState<string>();
 
   const refresh = useCallback(async () => {
@@ -31,13 +31,13 @@ const Home = () => {
     let intervalId: NodeJS.Timeout;
 
     if (!pause) {
-      setWon(false);
+      setWon((p) => ({ ...p, state: false }));
       setPause(true);
       setMsg(undefined);
 
-      //   const selected = ["star", "star", "star"];
+      const selected: PathKey[] = ["star", "star", "star"];
 
-      const selected = getPaths(myPaths);
+      // const selected = getPaths(myPaths);
       const new_msg = getGameMessage(selected);
 
       await delay(750);
@@ -50,13 +50,14 @@ const Home = () => {
 
       await delay(300);
       if (new Set(selected).size === 1) {
+        console.log("win", selected[0]);
         const init_win = ls().get("initial-win");
         if (!init_win) {
           ls().set("initial-win", true);
         }
         updateBoard(1);
 
-        setWon(true);
+        setWon((p) => ({ shape: selected[0], state: true }));
         await delay(2500);
         let remainingTime = 2;
         intervalId = setInterval(() => {
@@ -120,7 +121,7 @@ const Home = () => {
               onClick={refresh}
             >
               {!pause ? "Refresh" : "Reveal"}
-              {won && count !== null && ` in ${count}`}
+              {won.state && count !== null && ` in ${count}`}
             </button>
           </div>
         </div>
@@ -134,6 +135,13 @@ const Home = () => {
           ))}
         </div> */}
       </div>
+      {/* <Winner
+        close={() => {
+          setWon((p) => ({ ...p, state: false }));
+        }}
+        opened={won.state}
+        shape={won.shape}
+      /> */}
     </div>
   );
 };

@@ -9,12 +9,14 @@ import Layout from "./layout";
 import Menu from "./layout/Menu";
 
 import Shape from "./ui/ShapeContainer";
+import CustomLoader from "./ui/Loader";
 
 import Home from "./Home";
 
 export {
   About,
   CustomModal,
+  CustomLoader,
   Footer,
   Header,
   Home,

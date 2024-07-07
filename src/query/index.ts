@@ -56,7 +56,7 @@ export function useSignin(close: () => void) {
     onSuccess: (data) => {
       // notif
       close();
-      defaults(qc);
+      defaults(qc, [builder.myPaths.get()]);
     },
     onError: (err) => {
       console.log(err);
@@ -70,7 +70,7 @@ export function useLogin(close: () => void) {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      defaults(qc);
+      defaults(qc, [builder.myPaths.get()]);
       close();
     },
     onError: (err) => {
@@ -88,7 +88,7 @@ export function useLogout(close: () => void) {
       // notif
       close();
       ls().remove("user_info");
-      defaults(qc);
+      defaults(qc, [builder.myPaths.get()]);
     },
     onError: (err) => {
       console.log(err);
@@ -102,7 +102,7 @@ export function useUpdateUser() {
   return useMutation({
     onSuccess: (data) => {
       // notif
-      defaults(qc);
+      defaults(qc, [builder.myPaths.get()]);
     },
     onError: (err) => {
       console.log(err);

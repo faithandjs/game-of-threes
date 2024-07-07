@@ -1,6 +1,7 @@
 import { Layout, Shape } from "@/components";
 import { useMyInfo, useMyPaths } from "@/query";
 import { delay, myPaths } from "@/utils";
+import { Loader } from "@mantine/core";
 import React, { useState } from "react";
 
 const Profile = () => {
@@ -11,7 +12,7 @@ const Profile = () => {
     <Layout
       sub={(openLogin) => (
         <>
-          {info_status !== "success" ? (
+          {info_status === "error" ? (
             <p>
               <button
                 className="text-[#058cd7] hover:underline"
@@ -31,19 +32,30 @@ const Profile = () => {
       title="profile"
     >
       {({ openLogin }) => (
-        <div className="space-y-6">
+        <div className="space-y-10">
           {/*  profile name, wins, loss streak, plays left, daily plays,  */}
-          <div>
+          <div className="py-10">
+            {info_status === "pending" ? (
+              <div className="flex justify-center items-center pt-[45%]">
+                <Loader />
+              </div>
+            ) : (
+              <></>
+            )}
             {info_status === "success" ? (
-              <>
+              <div className="grid grid-cols-3 text-center">
                 <div>{info.display_name}</div>
                 <div>{info.wins} wins</div>
                 <div>{info.plays_per_day}/100 plays</div>
-              </>
+              </div>
             ) : (
               <></>
             )}
           </div>
+
+          {/* <div>Name: {info.display_name}</div>
+          <div>Wins: {info.wins} wins</div>
+          <div>Plays left: {info.plays_per_day}/100 plays</div> */}
           {/* my shapes */}
 
           <div className="">

@@ -49,8 +49,8 @@ const Layout = ({
   }, [status]);
 
   useEffect(() => {
-    notif({}).waiting();
-    notif({}).def();
+    // notif({}).waiting();
+    // notif({}).def();
     // prompt about on initial opening
     const firstTimer = ls().get("initial-load");
     if (!firstTimer) {
@@ -75,7 +75,7 @@ const Layout = ({
   return (
     <>
       <div
-        className={`flex flex-col items-center gap-4 transition-all duration-0 relative min-h-screen font-light ${
+        className={`flex flex-col items-center gap-4 transition-all duration-0 relative min-h-screen font-light py-4 ${
           // ""
           openMenu || openAbout || openLogin
             ? "opacity-20 brightness-100"

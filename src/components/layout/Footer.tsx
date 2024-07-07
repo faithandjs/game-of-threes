@@ -5,7 +5,7 @@ import Shape from "../ui/ShapeContainer";
 
 const Footer = () => {
   return (
-    <footer className="absolute bottom-0 left-0 w-full text-center py-1 sm:py-2">
+    <footer className="absolute bottom-3 left-0 w-full text-center py-1 sm:py-2">
       <div className="flex items-center justify-center font-inter font-light">
         {/* Developer:&nbsp; */}
         <Link

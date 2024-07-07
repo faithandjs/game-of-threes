@@ -104,3 +104,21 @@ export const animations = () => {
     conceal_cards,
   };
 };
+
+export const fallingShapes = () => {
+  const timeline = gsap.timeline({ paused: true });
+  const shapes = document.querySelectorAll(".win");
+
+  shapes.forEach((shape, id) => {
+    timeline.to(
+      shape,
+      {
+        y: "85vh",
+        duration: 5,
+      },
+      1 * id
+    );
+  });
+
+  return timeline;
+};

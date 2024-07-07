@@ -125,7 +125,7 @@ const Menu = ({
       </CustomModal>
       <button
         onClick={open}
-        className={`absolute top-7 sm:top-10 sm:right-6 right-3 transition-all duration-75 p-2 ${
+        className={`absolute top-11 sm:top-14 sm:right-6 right-3 transition-all duration-75 p-2 ${
           opened || openedLogin || openedAbout
             ? "opacity-0 rotate-0"
             : "opacity-100 rotate-45 "

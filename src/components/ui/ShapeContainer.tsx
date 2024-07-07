@@ -10,6 +10,7 @@ function Shape(props: {
   const path = paths[props.path];
   const color = props.color ?? path[1];
   const size = props.size ?? 25;
+
   return (
     <svg
       width={size}
