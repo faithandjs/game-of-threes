@@ -49,6 +49,28 @@ body {
   /* background-color: #e349a3; */
 }
 
+/* winner rain */
+@keyframes fall {
+  from {
+    transform: translateY(-120px) rotate(0deg);
+  }
+  to {
+    transform: translateY(105vh) rotate(var(--spin, 0deg));
+  }
+}
+
+.falling-shape {
+  transform: translateY(-120px);
+  animation: fall var(--duration, 2s) ease-in var(--delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-shape {
+    animation: none;
+    transform: translateY(40vh);
+  }
+}
+
 /* loader */
 @keyframes loader-animation {
   0% {

@@ -1,9 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useDisclosure } from "@mantine/hooks";
 import { About, Footer, Header, Login, Menu } from "..";
-import { useGetUser, useMyInfo } from "@/query";
-import { joinBoard, ls } from "@/utils";
-import { notif } from "@/utils/notification";
+import {
+  useGetUser,
+  useJoinBoard,
+  useMyInfo,
+  useSyncUntrackedWins,
+} from "@/query";
+import { ls } from "@/utils";
 
 const Layout = ({
   children,
@@ -13,63 +17,44 @@ const Layout = ({
   children:
     | React.ReactNode
     | (({ openLogin }: { openLogin: () => void }) => React.ReactNode);
-
-  // children:
-  //   | React.ReactNode
-  //   | ((props: { openLogin: () => void }) => React.ReactNode);
 } & HeaderTexts) => {
   const [openMenu, setMenu] = useDisclosure(false);
   const [openLogin, setLogin] = useDisclosure(false);
   const [openAbout, setAbout] = useDisclosure(false);
-  const { data, refetch, status } = useMyInfo();
+  const { data, status } = useMyInfo();
   const { data: userdata, status: userStatus } = useGetUser();
+  const { mutate: joinBoard } = useJoinBoard();
+  const { mutate: syncWins } = useSyncUntrackedWins();
+  const joining = useRef(false);
 
+  // signed in: make sure there's a leaderboard row, then add wins earned while logged out
   useEffect(() => {
-    const user = ls().get("user_info", null);
-    // console.log(user);
-    if (status === "success" && data) {
+    if (status !== "success" || userStatus !== "success") return;
+
+    if (data) {
       ls().set("user_info", data);
-    } else {
-      if (status === "error" && userStatus === "success" && userdata.id) {
-        // add a check for multiple rows
-        joinBoard({
-          display_name:
-            userdata.user_metadata.name || userdata.email!.split("@")[0],
-          plays_per_day: 100,
-          user_id: userdata.id,
-          wins: 0,
-        });
-      }
-      if (user) {
-        // if no data, set data as ls data
-      } else {
-        // void refetch();
-      }
+      joining.current = false;
+      if (ls().get("untracked-win")) syncWins();
+      return;
     }
-  }, [status]);
 
+    if (joining.current) return;
+    joining.current = true;
+    joinBoard({
+      display_name:
+        userdata.user_metadata.name || userdata.email!.split("@")[0],
+      plays_per_day: 100,
+      user_id: userdata.id,
+      wins: 0,
+    });
+  }, [status, data, userStatus, userdata]);
+
+  // show "about" on the very first visit
   useEffect(() => {
-    // notif({}).waiting();
-    // notif({}).def();
-    // prompt about on initial opening
-    const firstTimer = ls().get("initial-load");
-    if (!firstTimer) {
+    if (!ls().get("initial-load")) {
       setAbout.open();
       ls().set("initial-load", true);
     }
-
-    const handler = () => {
-      const firstTimeWin = ls().get("initial-win", false);
-      if (firstTimeWin) {
-        setLogin.open();
-        console.log("login to save wins");
-      }
-    };
-    window.addEventListener("storage", handler);
-
-    return () => {
-      window.removeEventListener("storage", handler);
-    };
   }, []);
 
   return (

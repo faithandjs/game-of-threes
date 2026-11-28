@@ -1,76 +1,73 @@
-import { PathKey, delay } from "@/utils";
+import { PathKey } from "@/utils";
 import { Modal } from "@mantine/core";
-import React, { useEffect } from "react";
+import React, { useMemo } from "react";
 import Shape from "../ui/ShapeContainer";
-import { useElementSize, useViewportSize } from "@mantine/hooks";
-import { fallingShapes } from "@/utils/animations";
+
+const SHAPES = 20;
 
 const Winner = ({
   opened,
   close,
   shape,
 }: ModalControl & { shape: PathKey }) => {
-  const { height, width } = useViewportSize();
-  const shapDet = [];
-  const generator = () => {
-    return Array.from({ length: 20 }, () => ({
-      size: Math.floor(Math.random() * 100) + 10,
-      left: Math.random() * width - 120,
-    }));
-  };
-  const newnew = generator();
-  useEffect(() => {
-    const tl = fallingShapes();
-    console.log(opened);
-    if (opened) {
-      tl.play();
-      console.log("here", tl.isActive(), tl.paused());
-    } else {
-      console.log("else", tl.isActive());
-      tl.pause();
-    }
-    return () => {
-      tl.kill();
-    };
+  // new random rain for every win, stable between re-renders
+  const drops = useMemo(() => {
+    if (!opened || typeof window === "undefined") return [];
+    const width = window.innerWidth;
+    return Array.from({ length: SHAPES }, () => {
+      const size = Math.floor(Math.random() * 90) + 20;
+      return {
+        size,
+        left: Math.random() * Math.max(width - size, 0),
+        // staggered so it keeps raining for the ~4.5s the overlay is shown
+        delay: Math.random() * 2.5,
+        duration: 1.4 + Math.random() * 0.6,
+        spin: Math.round(Math.random() * 360 - 180),
+      };
+    });
   }, [opened]);
+
   return (
-    <>
-      <Modal
-        opened={opened}
-        onClose={() => {
-          delay(200);
-          close();
-        }}
-        fullScreen
-        centered
-        w={"100%"}
-        classNames={{
-          content: "!bg-transparent",
-          body: `!h-full flex justify-center`,
-        }}
-        withCloseButton={false}
-        transitionProps={{
-          transition: "fade",
-          duration: 200,
-          timingFunction: "linear",
-        }}
-        overlayProps={{
-          blur: 2,
-        }}
+    <Modal
+      opened={opened}
+      onClose={close}
+      fullScreen
+      centered
+      w={"100%"}
+      classNames={{
+        content: "!bg-transparent",
+        body: `!h-full !p-0 flex justify-center`,
+      }}
+      withCloseButton={false}
+      transitionProps={{
+        transition: "fade",
+        duration: 200,
+        timingFunction: "linear",
+      }}
+      overlayProps={{ blur: 2 }}
+    >
+      <div
+        className="w-screen h-screen relative overflow-hidden"
+        onClick={close}
       >
-        <div className="w-screen h-screen relative overflow-hidden">
-          {newnew.map(({ left, size }, key) => (
-            <div
-              className={`top-0  absolute`}
-              style={{ left: left + "px" }}
-              key={key}
-            >
-              <Shape size={size} path={shape} className="win" />
-            </div>
-          ))}
-        </div>
-      </Modal>
-    </>
+        {drops.map(({ left, size, delay, duration, spin }, key) => (
+          <div
+            key={key}
+            className="falling-shape absolute top-0"
+            style={
+              {
+                left,
+                "--delay": `${delay}s`,
+                "--duration": `${duration}s`,
+                "--spin": `${spin}deg`,
+              } as React.CSSProperties
+            }
+          >
+            <Shape size={size} path={shape} />
+          </div>
+        ))}
+      </div>
+    </Modal>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Shape, Winner } from ".";
 import {
   delay,
@@ -6,106 +6,174 @@ import {
   getGameMessage,
   animations,
   type PathKey,
-  paths,
   getPaths,
 } from "@/utils";
-import { useMyPaths, useUpdateBoard } from "@/query";
+import { unlockProgress } from "@/utils/paths";
+import { useStats } from "@/utils/stats";
+import { isMuted, setMuted, sfx } from "@/utils/sound";
+import { shareWin } from "@/utils/share";
+import { useGetUser, useMyInfo, useMyPaths, useUpdateBoard } from "@/query";
+import { notif } from "@/utils/notification";
 
-const Home = () => {
-  const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
-  const { data: myPaths, status: myPathStatus } = useMyPaths();
+const CELEBRATION_MS = 4500; // how long the shape rain stays up after a win
+
+const Home = ({ openLogin }: { openLogin: () => void }) => {
+  const { data: myPaths } = useMyPaths();
+  const { data: info } = useMyInfo();
+  const { status: userStatus } = useGetUser();
   const { mutate: updateBoard } = useUpdateBoard();
+  const { stats, record } = useStats();
 
-  const [count, setCount] = useState<null | number>(null);
-  const [pause, setPause] = useState(false);
-  const [won, setWon] = useState({ state: true, shape: "star" as PathKey });
+  const [selectedPaths, setSelectedPaths] = useState<PathKey[]>();
+  const [busy, setBusy] = useState(false);
+  const [played, setPlayed] = useState(false);
+  const [winner, setWinner] = useState<PathKey | null>(null);
+  const [lastWin, setLastWin] = useState<PathKey[] | null>(null);
   const [msg, setMsg] = useState<string>();
+  const [muted, setMutedState] = useState(false);
+  const [untracked, setUntracked] = useState(0);
 
-  const refresh = useCallback(async () => {
+  const anim = useRef<ReturnType<typeof animations>>();
+  const shapeCount = useRef<number>();
+
+  // board wins + wins earned while logged out
+  const wins = (info?.wins ?? 0) + untracked;
+  const progress = unlockProgress(wins);
+
+  useEffect(() => {
+    setMutedState(isMuted());
+    anim.current = animations();
+    const intro = anim.current.intro();
+    intro.play();
+    return () => {
+      intro.kill();
+    };
+  }, []);
+
+  useEffect(() => {
+    setUntracked(ls().get("untracked-win"));
+  }, [info, myPaths]);
+
+  // let the player know when a win unlocks a new shape
+  useEffect(() => {
     if (!myPaths) return;
-    const { conceal_cards, reveal_cards } = animations();
+    if (shapeCount.current && myPaths.length > shapeCount.current) {
+      sfx.unlock();
+      notif.success(
+        `You unlocked the ${myPaths[myPaths.length - 1]}`,
+        "new shape"
+      );
+    }
+    shapeCount.current = myPaths.length;
+  }, [myPaths]);
+
+  const play = useCallback(async () => {
+    if (busy || !myPaths || !anim.current) return;
+    const { conceal_cards, reveal_cards } = anim.current;
+
+    setBusy(true);
+    setPlayed(true);
+    setMsg(undefined);
+    setLastWin(null);
     conceal_cards().play();
 
-    const loss = ls().get("loss-streak");
+    const selected = getPaths(myPaths);
+    const kinds = new Set(selected).size;
+    const won = kinds === 1;
 
-    let intervalId: NodeJS.Timeout;
+    await delay(750);
+    setSelectedPaths(selected);
 
-    if (!pause) {
-      setWon((p) => ({ ...p, state: false }));
-      setPause(true);
-      setMsg(undefined);
+    await delay(500);
+    sfx.flip();
+    reveal_cards().play();
+    await delay(600);
+    setMsg(getGameMessage(selected));
 
-      const selected: PathKey[] = ["star", "star", "star"];
-
-      // const selected = getPaths(myPaths);
-      const new_msg = getGameMessage(selected);
-
-      await delay(750);
-      setSelectedPaths(selected);
-
-      await delay(500);
-      reveal_cards().play();
-      await delay(600);
-      setMsg(new_msg);
-
-      await delay(300);
-      if (new Set(selected).size === 1) {
-        console.log("win", selected[0]);
-        const init_win = ls().get("initial-win");
-        if (!init_win) {
-          ls().set("initial-win", true);
-        }
-        updateBoard(1);
-
-        setWon((p) => ({ shape: selected[0], state: true }));
-        await delay(2500);
-        let remainingTime = 2;
-        intervalId = setInterval(() => {
-          setCount(remainingTime);
-          remainingTime--;
-
-          if (remainingTime < 0) {
-            setCount(null);
-            clearInterval(intervalId);
-            setPause(false);
-          }
-        }, 1000);
-      } else {
-        ls().set("loss-streak", loss + 1);
-        conceal_cards().kill();
-        reveal_cards().kill();
-        setPause(false);
-      }
+    const newStreakDay = record(selected, won);
+    if (newStreakDay) {
+      notif.info("Come back tomorrow to keep it going", `🔥 ${
+        stats.dayStreak + 1
+      } day streak`);
     }
 
-    return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
+    if (won) {
+      sfx.win();
+      await delay(300);
+      updateBoard(1, {
+        // logged out wins live in localStorage, pick the new count up
+        onSettled: () => setUntracked(ls().get("untracked-win")),
+      });
+      setLastWin(selected);
+      setWinner(selected[0]);
+      await delay(CELEBRATION_MS);
+      setWinner(null);
+
+      // first win while logged out: offer to save it
+      if (userStatus !== "success" && !ls().get("initial-win", false)) {
+        ls().set("initial-win", true);
+        openLogin();
       }
+    } else {
+      if (kinds === 2) sfx.almost();
+      else sfx.lose();
+      ls().set("loss-streak", ls().get("loss-streak") + 1);
+    }
+
+    setBusy(false);
+  }, [busy, myPaths, record, stats.dayStreak, updateBoard, userStatus, openLogin]);
+
+  // space / enter to play, unless a modal or input has focus
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" && e.code !== "Enter") return;
+      const target = e.target as HTMLElement;
+      if (target.closest("input, textarea, button, a")) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      void play();
     };
-  }, [pause, myPathStatus, myPaths]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [play]);
+
+  const label = busy
+    ? "Revealing"
+    : played
+    ? "Refresh"
+    : "Reveal";
 
   return (
-    <div className="flex py-[20vh] gap-5 justify-center  ">
-      <div className="max-w-[700px] w-full space-y-9">
+    <div className="flex pt-[8vh] pb-24 gap-5 justify-center">
+      <button
+        aria-label={muted ? "unmute sounds" : "mute sounds"}
+        onClick={() => {
+          setMuted(!muted);
+          setMutedState(!muted);
+        }}
+        className="absolute top-11 sm:top-14 sm:left-6 left-3 p-2 font-pixels text-sm uppercase opacity-70 hover:opacity-100"
+      >
+        {muted ? "sound off" : "sound on"}
+      </button>
+
+      <div className="max-w-[700px] w-full space-y-9 px-3 sm:px-0">
         <div className="space-y-5">
           <div
             id="ci-wrapper"
             className="grid gap-2 grid-cols-3 justify-between h-44 lg:h-72"
           >
             {["Flip", "and", "win"].map((item, index) => {
-              const path_name: keyof typeof paths = selectedPaths
+              const path_name: PathKey = selectedPaths
                 ? selectedPaths[index]
                 : "frame";
-              const path_dets = paths[path_name];
               return (
                 <div
                   key={index}
-                  className="card h-full w-full flex justify-center items-center rounded-sm relative opacity- translate-y-5"
+                  className="card h-full w-full flex justify-center items-center rounded-sm relative opacity-0 translate-y-5"
                 >
                   <div className="front">{item}</div>
 
-                  <div className="back bg-foreground h-full w-full absolute z-10 opacity-0 flex justify-center items-center ">
+                  <div className="back bg-foreground h-full w-full absolute z-10 opacity-0 flex justify-center items-center">
                     <div>
                       <Shape size={40} path={path_name} />
                     </div>
@@ -114,34 +182,106 @@ const Home = () => {
               );
             })}
           </div>
-          <div className="text-center">
+          <div className="text-center space-y-2">
             <button
-              disabled={pause}
+              disabled={busy || !myPaths}
               className="px-5 py-3 rounded-sm bg-orange-500 disabled:bg-gray-400"
-              onClick={refresh}
+              onClick={play}
             >
-              {!pause ? "Refresh" : "Reveal"}
-              {won.state && count !== null && ` in ${count}`}
+              {label}
             </button>
+            <p className="hidden sm:block text-xs opacity-50">
+              or press space
+            </p>
           </div>
         </div>
 
-        {msg && <div>{msg} replay in 15secs </div>}
-        {/* <div className="grid gap-2 grid-cols-5 justify-between h-44 lg:h-72">
-          {Object.values(paths).map((item, key) => (
-            <svg width="40" height="40" viewBox="0 0 100 100">
-              <path d={item[0]} fill={item[1]} />
-            </svg>
-          ))}
-        </div> */}
+        <div
+          className="min-h-7 text-center flex items-center justify-center gap-3 flex-wrap"
+          aria-live="polite"
+        >
+          {msg}
+          {lastWin && (
+            <button
+              className="text-[#058cd7] hover:underline"
+              onClick={() => shareWin(lastWin, wins)}
+            >
+              share
+            </button>
+          )}
+        </div>
+
+        {/* next unlock */}
+        <div className="flex items-center justify-center gap-3 text-sm">
+          {progress ? (
+            <>
+              <Shape
+                size={22}
+                path={progress.next}
+                color="currentColor"
+                className="opacity-30"
+              />
+              <div className="flex gap-1" aria-hidden>
+                {Array.from({ length: progress.total }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`h-3 w-3 rounded-[1px] ${
+                      i < progress.done
+                        ? "bg-green"
+                        : "border border-current opacity-30"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span>
+                {progress.left} win{progress.left === 1 ? "" : "s"} to unlock
+                a new shape
+              </span>
+            </>
+          ) : (
+            <span>every shape unlocked, legend</span>
+          )}
+        </div>
+
+        {stats.plays > 0 && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-3 text-center">
+              {[
+                { value: `🔥${stats.dayStreak}`, label: "day streak" },
+                { value: wins, label: "wins" },
+                { value: stats.playsToday, label: "plays today" },
+              ].map(({ value, label }) => (
+                <div key={label}>
+                  <div className="font-pixels text-3xl">{value}</div>
+                  <div className="text-xs uppercase opacity-60">{label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs uppercase opacity-60 pr-1">recent</span>
+              {stats.recent.map(({ deal, won }, i) => (
+                <div
+                  key={i}
+                  title={won ? "win" : undefined}
+                  className={`flex gap-0.5 px-1.5 py-1 rounded-sm ${
+                    won ? "bg-[#4FAF44]/30" : "opacity-60"
+                  }`}
+                >
+                  {deal.map((k, j) => (
+                    <Shape key={j} size={12} path={k} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      {/* <Winner
-        close={() => {
-          setWon((p) => ({ ...p, state: false }));
-        }}
-        opened={won.state}
-        shape={won.shape}
-      /> */}
+      <Winner
+        close={() => setWinner(null)}
+        opened={winner !== null}
+        shape={winner ?? "star"}
+      />
     </div>
   );
 };

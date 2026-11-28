@@ -5,11 +5,11 @@ import React from "react";
 const NotFound = () => {
   return (
     <Layout>
-      <div>
-        oopsie daisy, go
+      <div className="text-center">
+        oopsie daisy, go{" "}
         <Link href={"/"} className="text-[#058cd7] hover:underline">
           home
-        </Link>
+        </Link>{" "}
         dear
       </div>
     </Layout>

@@ -1,19 +1,16 @@
 import React from "react";
 import { Modal, ScrollArea } from "@mantine/core";
-import { delay } from "@/utils";
 import { Shape } from "@/components";
 
 const CustomModal = ({
   children,
   close,
   opened,
-  wait,
   showMenu,
   title,
   center = true,
 }: Kids &
   ModalControl & {
-    wait?: number;
     center?: boolean;
     title: string | React.ReactNode;
     showMenu?: {
@@ -24,17 +21,14 @@ const CustomModal = ({
   return (
     <Modal
       opened={opened}
-      onClose={() => {
-        delay(wait ?? 200);
-        close();
-      }}
+      onClose={close}
       fullScreen
       centered
       w={"100%"}
       scrollAreaComponent={!center ? ScrollArea.Autosize : undefined}
       classNames={{
         content: "!bg-transparent",
-        body: `!h-full flex justify-center ${center && "items-center"}`,
+        body: `!h-full flex justify-center ${center ? "items-center" : ""}`,
         overlay: "!bg-overlay",
       }}
       withCloseButton={false}

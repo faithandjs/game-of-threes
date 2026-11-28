@@ -15,13 +15,12 @@ const About = ({
         title="about"
         opened={opened}
         close={close}
-        wait={50}
         center={false}
         showMenu={{
           show: true,
-          switch: () => {
+          switch: async () => {
             close();
-            delay(200);
+            await delay(200);
             openMenu();
           },
         }}
@@ -47,9 +46,9 @@ const About = ({
               Think you have what it takes to be at the top?&nbsp;
               <button
                 className="text-[#058cd7] hover:underline"
-                onClick={() => {
-                  delay(200);
+                onClick={async () => {
                   close();
+                  await delay(200);
                   openLogin();
                 }}
               >
@@ -62,9 +61,10 @@ const About = ({
             <ul className="grid gap-2 grid-cols-2 font-extralight">
               <li className="flex gap-3 items-center">
                 <button
-                  onClick={() => {
-                    delay(200);
+                  aria-label="open menu"
+                  onClick={async () => {
                     close();
+                    await delay(200);
                     openMenu();
                   }}
                 >
@@ -74,10 +74,8 @@ const About = ({
               </li>
               <li className="flex gap-3 items-center">
                 <button
-                  onClick={() => {
-                    delay(200);
-                    close();
-                  }}
+                  aria-label="close overlay"
+                  onClick={close}
                 >
                   <Shape
                     size={15}
