@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { CustomModal, Shape } from "..";
 import { delay, paths } from "@/utils";
 import { useRouter } from "next/router";
-import { useGetUser, useLogout, useMyInfo } from "@/query";
+import { useGetUser, useLogout } from "@/query";
 
 const Menu = ({
   close,
@@ -19,10 +19,26 @@ const Menu = ({
   openedAbout: boolean;
 }) => {
   const router = useRouter();
-  const { mutate: logout, status: logoutStatus } = useLogout(close);
-  const { data, status } = useGetUser();
+  const { mutate: logout } = useLogout(close);
+  const { status } = useGetUser();
   const [clicked, setClicked] = useState<string | undefined>();
-  // logout or logn, show status
+
+  // pages: mark the item, navigate, then close the menu
+  const navigate = async (label: string, href: string) => {
+    setClicked(label);
+    await delay(300);
+    await router.push(href);
+    await delay(200);
+    close();
+    setClicked(undefined);
+  };
+
+  // overlays/actions: close the menu first, then open the next thing
+  const swap = async (next: () => void) => {
+    close();
+    await delay(200);
+    next();
+  };
   return (
     <div>
       <CustomModal
@@ -36,73 +52,41 @@ const Menu = ({
               {
                 label: "Home",
                 path: paths.cross,
-                action: () => {
-                  router.push("/");
-                },
+                action: () => navigate("Home", "/"),
               },
               {
                 label: "Leaderboard",
                 path: paths.bevel,
-                action: () => {
-                  router.push("/leaderboard");
-                },
+                action: () => navigate("Leaderboard", "/leaderboard"),
               },
               {
                 label: "profile",
                 path: paths.heart,
-                action: () => {
-                  router.push("/profile");
-                },
+                action: () => navigate("profile", "/profile"),
               },
               {
                 label: "about",
                 path: paths.rightArr,
-                action: () => {
-                  close();
-                  delay(200);
-                  openAbout();
-                },
-                replace: true,
+                action: () => swap(openAbout),
                 color: "#00995e",
               },
               status === "success"
                 ? {
                     label: "logout",
                     path: paths.star,
-                    action: () => {
-                      close();
-                      delay(200);
-                      logout();
-                    },
-                    replace: true,
+                    action: () => swap(logout),
                     color: "red",
                   }
                 : {
                     label: "login",
                     path: paths.star,
-                    action: () => {
-                      close();
-                      delay(200);
-                      openLogin();
-                    },
-                    replace: true,
+                    action: () => swap(openLogin),
                   },
-            ].map(({ label, action, path, replace, color }, key) => (
+            ].map(({ label, action, path, color }, key) => (
               <li key={key} className="font-pixels text-4xl text-green">
                 <button
                   disabled={!!clicked}
-                  onClick={
-                    replace
-                      ? action
-                      : () => {
-                          setClicked(label);
-                          delay(300);
-                          action(); // run and still preserve menu on page load
-                          delay(400);
-                          close();
-                          setClicked(undefined);
-                        }
-                  }
+                  onClick={action}
                   className="relative flex items-center child:hover:opacity-100 text-yellow uppercase"
                 >
                   <span
@@ -124,6 +108,7 @@ const Menu = ({
         </div>
       </CustomModal>
       <button
+        aria-label="open menu"
         onClick={open}
         className={`absolute top-11 sm:top-14 sm:right-6 right-3 transition-all duration-75 p-2 ${
           opened || openedLogin || openedAbout

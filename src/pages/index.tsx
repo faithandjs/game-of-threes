@@ -2,11 +2,7 @@ import { Home, Layout } from "@/components";
 
 const Index = () => {
   return (
-    <>
-      <Layout>
-        <Home />
-      </Layout>
-    </>
+    <Layout>{({ openLogin }) => <Home openLogin={openLogin} />}</Layout>
   );
 };
 export default Index;

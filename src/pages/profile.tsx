@@ -1,8 +1,7 @@
 import { Layout, Shape } from "@/components";
 import { useMyInfo, useMyPaths } from "@/query";
-import { delay, myPaths } from "@/utils";
 import { Loader } from "@mantine/core";
-import React, { useState } from "react";
+import React from "react";
 
 const Profile = () => {
   const { data: paths, status: path_status } = useMyPaths();
@@ -16,9 +15,7 @@ const Profile = () => {
             <p>
               <button
                 className="text-[#058cd7] hover:underline"
-                onClick={() => {
-                  setTimeout(() => openLogin(), 200);
-                }}
+                onClick={openLogin}
               >
                 Login
               </button>
@@ -31,7 +28,7 @@ const Profile = () => {
       )}
       title="profile"
     >
-      {({ openLogin }) => (
+      {() => (
         <div className="space-y-10">
           {/*  profile name, wins, loss streak, plays left, daily plays,  */}
           <div className="py-10">
@@ -42,7 +39,7 @@ const Profile = () => {
             ) : (
               <></>
             )}
-            {info_status === "success" ? (
+            {info_status === "success" && info ? (
               <div className="grid grid-cols-3 text-center">
                 <div>{info.display_name}</div>
                 <div>{info.wins} wins</div>

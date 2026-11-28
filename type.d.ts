@@ -1,6 +1,7 @@
 type AuthDetails = {
   email: string;
   password: string;
+  name?: string;
 };
 
 type HeaderTexts = {

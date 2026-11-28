@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useRouter } from "next/router";
-import { delay, googleSignUp } from "@/utils";
+import { delay } from "@/utils";
 import CustomModal from ".";
-import { useLogin, useSignin } from "@/query";
+import { useGoogleLogin, useLogin, useSignin } from "@/query";
 import {
   Button,
-  CloseButton,
   Input,
   PasswordInput,
   Tabs,
@@ -20,7 +18,8 @@ const Signin = ({
 }: ModalControl & { openMenu: () => void }) => {
   const { mutate: login, status: loginStatus } = useLogin(close);
   const { mutate: signin, status: signinStatus } = useSignin(close);
-  const [extra, setExtra] = useState(false);
+  const { mutate: google, status: googleStatus } = useGoogleLogin();
+  const [extra, setExtra] = useState(false); // true on the sign up tab
 
   const [{ email, name, password }, setDets] = useState({
     name: "",
@@ -28,19 +27,30 @@ const Signin = ({
     password: "",
   });
 
+  const busy = [loginStatus, signinStatus, googleStatus].includes("pending");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (extra) {
+      signin({ email: email.trim(), password, name });
+    } else {
+      login({ email: email.trim(), password });
+    }
+  };
+
   return (
     <>
       <CustomModal
         title="Auth"
         opened={opened}
         close={close}
-        wait={50}
         // center={false}
         showMenu={{
           show: true,
-          switch: () => {
+          switch: async () => {
             close();
-            delay(200);
+            await delay(200);
             openMenu();
           },
         }}
@@ -59,7 +69,9 @@ const Signin = ({
           }}
         >
           <div className="flex-1 flex flex-col w-full px-8 sm:max-w-md justify-center gap-2">
-            <form className="animate-in flex-1 flex flex-col w-full justify-center gap-8 text-foreground ">
+            <form
+              onSubmit={submit}
+              className="animate-in flex-1 flex flex-col w-full justify-center gap-8 text-foreground ">
               <Tabs.List
                 grow
                 className="child:!text-yellow child:uppercase child:font-pixels child:!text-xl pb"
@@ -83,6 +95,9 @@ const Signin = ({
                         size="lg"
                         leftSection={<IconUserCircle size={16} />}
                         placeholder="Name"
+                        aria-label="Name"
+                        autoComplete="nickname"
+                        tabIndex={extra ? 0 : -1}
                         value={name}
                         onChange={(e) => {
                           setDets((p) => ({ ...p, name: e.target.value }));
@@ -95,6 +110,10 @@ const Signin = ({
                     size="lg"
                     leftSection={<IconAt size={16} />}
                     placeholder="Email"
+                    aria-label="Email"
+                    type="email"
+                    autoComplete="email"
+                    required
                     value={email}
                     onChange={(e) => {
                       setDets((p) => ({ ...p, email: e.target.value }));
@@ -107,6 +126,9 @@ const Signin = ({
                     type="password"
                     name="password"
                     placeholder="••••••••"
+                    aria-label="Password"
+                    autoComplete={extra ? "new-password" : "current-password"}
+                    required
                     leftSection={<IconLock size={16} />}
                     value={password}
                     onChange={(e) => {
@@ -120,10 +142,7 @@ const Signin = ({
                       unstyled
                       loading={loginStatus === "pending"}
                       className="bg-lime-700 py-2 rounded-l-md w-full"
-                      type="button"
-                      onClick={() => {
-                        login({ email, password });
-                      }}
+                      type="submit"
                     >
                       Log in
                     </Button>
@@ -133,23 +152,20 @@ const Signin = ({
                       unstyled
                       loading={signinStatus === "pending"}
                       className="bg-lime-700 py-2 rounded-l-md w-full"
-                      type="button"
-                      onClick={() => {
-                        signin({ email, password });
-                      }}
+                      type="submit"
                     >
                       Sign up
                     </Button>
                   </Tabs.Panel>
-                  <button
+                  <Button
+                    unstyled
+                    loading={googleStatus === "pending"}
                     type="button"
                     className="w-1/2 bg-blue-700 py-2 rounded-r-md"
-                    onClick={() => {
-                      googleSignUp();
-                    }}
+                    onClick={() => google()}
                   >
                     Google
-                  </button>
+                  </Button>
                 </div>
               </div>
 

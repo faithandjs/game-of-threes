@@ -1,4 +1,3 @@
-import { createClient } from "@/utils/supabase/base/static-props";
 import {
   logIn,
   signOut,
@@ -7,63 +6,80 @@ import {
   getUser,
   googleSignUp,
 } from "./auth";
+import { supabase } from "./client";
 import { ls } from "@/utils";
-const supabase = createClient();
 
 export const leaderboard = async () => {
-  const { data, error } = await supabase.from("leaderboard").select();
+  const { data, error } = await supabase
+    .from("leaderboard")
+    .select()
+    .order("wins", { ascending: false });
 
-  return data?.sort(
-    (a: Leaderboard, b: Leaderboard) => b.wins - a.wins
-  ) as Leaderboard[];
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Leaderboard[];
 };
 
-export const userInfo = async () => {
+/**
+ * The signed-in user's leaderboard row.
+ * Throws when nobody is signed in, resolves `null` when signed in but not on the board yet.
+ */
+export const userInfo = async (): Promise<Leaderboard | null> => {
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
-  if (user) {
-    const { data, error } = await supabase
-      .from("leaderboard")
-      .select("*")
-      .eq("user_id", user.id)
-      .single();
-    if (data) {
-      return data;
-    } else {
-      console.log(error?.message);
-      return;
-    }
+  if (!user) {
+    throw new Error(error?.message ?? "Couldn't get user");
   }
-  if (error) {
-    console.log(error.message);
-    throw new Error("Couldn't get user");
-  }
-  return;
+
+  const { data, error: rowError } = await supabase
+    .from("leaderboard")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (rowError) throw new Error(rowError.message);
+  return data;
 };
 
 export const updateBoard = async (count: number) => {
-  const data = await userInfo();
-  const untrackedWins = ls().get("untracked-win");
-
   ls().set("loss-streak", 0);
-  if (data) {
-    const { data: updateData, error: updateError } = await supabase
-      .from("leaderboard")
-      .update({ wins: data.wins + count })
-      .eq("user_id", data.user_id);
 
-    if (updateError) {
-      console.error("Error updating wins:", updateError);
-    } else {
-      console.log("Updated wins:", updateData);
-    }
-    ls().set("untracked-win", 0);
-  } else {
-    ls().set("untracked-win", untrackedWins + 1);
+  let data: Leaderboard | null = null;
+  try {
+    data = await userInfo();
+  } catch {
+    // not signed in
   }
+
+  if (!data) {
+    // keep the win locally, it's added to the board after login
+    ls().set("untracked-win", ls().get("untracked-win") + count);
+    return;
+  }
+
+  const { error } = await supabase
+    .from("leaderboard")
+    .update({ wins: data.wins + count })
+    .eq("user_id", data.user_id);
+
+  if (error) throw new Error("Couldn't save your win");
+};
+
+/** Moves wins earned while logged out onto the signed-in user's row. */
+export const syncUntrackedWins = async () => {
+  const untracked = ls().get("untracked-win");
+  if (!untracked) return 0;
+  // clear first so a double call can't count them twice
+  ls().set("untracked-win", 0);
+  try {
+    await updateBoard(untracked);
+  } catch (e) {
+    ls().set("untracked-win", ls().get("untracked-win") + untracked);
+    throw e;
+  }
+  return untracked as number;
 };
 
 export const joinBoard = async ({
@@ -73,31 +89,22 @@ export const joinBoard = async ({
   wins,
 }: LeaderboardRow) => {
   const exists = await userInfo();
-  if (!exists) {
-    const { data, error } = await supabase.from("leaderboard").insert([
-      {
-        user_id,
-        display_name,
-        plays_per_day,
-        wins,
-      },
-    ]);
+  if (exists) return;
 
-    if (error) {
-      console.error("Error adding new row:", error);
-      throw new Error("Couldn't join board");
-    } else {
-      console.log("New row added:", data);
-    }
-  }
+  const { error } = await supabase
+    .from("leaderboard")
+    .insert([{ user_id, display_name, plays_per_day, wins }]);
+
+  if (error) throw new Error("Couldn't join board");
 };
 
-// add to leaderboard
 export const searchTable = async (search: string) => {
-  let { data: leaderboard, error } = await supabase
+  const { data, error } = await supabase
     .from("leaderboard")
     .select("*")
-    .ilike("display_name", search.trim());
+    .ilike("display_name", `%${search.trim()}%`);
+  if (error) throw new Error(error.message);
+  return data as Leaderboard[];
 };
 
 export { logIn, signOut, signUp, updateUser, getUser, googleSignUp };

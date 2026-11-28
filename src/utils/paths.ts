@@ -54,6 +54,9 @@ const paths = {
   ],
 };
 
+export const STARTING_SHAPES = 5;
+export const WINS_PER_SHAPE = 5;
+
 const myPaths = async () => {
   let data;
   try {
@@ -61,15 +64,26 @@ const myPaths = async () => {
   } catch (error) {
     data = null;
   }
-  const data_ls = ls().get("user_info", undefined);
-  const info = data ?? data_ls;
-  const max = Object.keys(paths).length;
-  let count = 5;
+  const info = data ?? ls().get("user_info", undefined);
+  // wins earned while logged out count too, they're synced on login
+  const wins = (info?.wins ?? 0) + ls().get("untracked-win");
+  const count = STARTING_SHAPES + Math.floor(wins / WINS_PER_SHAPE);
 
-  if (!!info && count < max) {
-    count = count + Math.floor(info.wins / 10);
-  }
   return Object.keys(paths).slice(0, count) as PathKey[];
+};
+
+/** Next shape to unlock and how close the player is to it. */
+const unlockProgress = (wins: number) => {
+  const keys = Object.keys(paths) as PathKey[];
+  const unlocked = STARTING_SHAPES + Math.floor(wins / WINS_PER_SHAPE);
+  if (unlocked >= keys.length) return null;
+  const done = wins % WINS_PER_SHAPE;
+  return {
+    next: keys[unlocked],
+    done,
+    total: WINS_PER_SHAPE,
+    left: WINS_PER_SHAPE - done,
+  };
 };
 
 const getPaths = (path_keys: PathKey[]) => {
@@ -81,4 +95,4 @@ const getPaths = (path_keys: PathKey[]) => {
 
 type PathKey = keyof typeof paths;
 
-export { paths, getPaths, type PathKey, myPaths };
+export { paths, getPaths, type PathKey, myPaths, unlockProgress };
